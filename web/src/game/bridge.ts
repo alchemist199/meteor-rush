@@ -1,4 +1,4 @@
-// METEOR RUSH — bridge between the Phaser engine and the React UI.
+// Bridge between the Phaser engine and the React UI.
 // Tiny pub/sub; the scene pushes HUD snapshots, level-up options and the
 // game-over payload. React pushes commands (start run, pick upgrade) through
 // the exported game handle in boot.ts.
@@ -12,18 +12,18 @@ export interface HudState {
   score: number;
   timeSec: number;
   destroyed: number;
-  // Phase 2:
+  // Level and XP:
   level: number;
   xp: number;
   xpNext: number;
   shieldCharges: number;
   rapidActive: boolean;
   boss: { name: string; hp: number; maxHp: number } | null;
-  // Phase 3:
+  // Character and ult:
   character: CharacterId;
   ult: { name: string; charge: number; ready: boolean; cooldownSec: number };
   muted: boolean;
-  // Phase 4: today's goal, null on classic runs.
+  // Today's goal, null on classic runs.
   daily: { goalLabel: string; target: number; progress: number; done: boolean } | null;
 }
 
@@ -34,7 +34,7 @@ export interface GameOverStats {
   best: number;
   isNewBest: boolean;
   level: number;
-  // Phase 4:
+  // Daily:
   mode: RunMode;
   dayId: string | null;
   character: CharacterId;

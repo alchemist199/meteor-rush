@@ -1,13 +1,13 @@
-// Meteor Rush Phase 4 end-to-end verification.
+// Daily challenge end-to-end checks.
 // Runs against vite preview on port 4176 (start it first: npm run preview).
-// Usage: node tests/phase4-verify.mjs
+// Usage: node tests/daily.mjs
 //
 // Covers: daily challenge (same date = same goal, different date =
 // different goal, goal completion, daily best saved separately),
 // local leaderboard (saves, displays, survives reload, top 5 on menu
-// and game over), Phase 7 quests removal (no .quests anywhere), Gno
+// and game over), quests removal (no .quests anywhere), Gno
 // wiring honesty (LOCAL tag when the browser cannot reach the RPC;
-// the realm itself is live since Phase 7), ult floater + hint
+// the realm itself is live), ult floater + hint
 // fixes, game over + PLAY AGAIN still work, desktop 1280x720 +
 // mobile 844x390.
 import { chromium } from "playwright";
@@ -17,7 +17,7 @@ const BASE = "http://localhost:4176/?renderer=canvas";
 const results = [];
 const check = (name, ok, extra = "") => {
   results.push({ name, ok });
-  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? " — " + extra : ""}`);
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? ", " + extra : ""}`);
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const state = (page) => page.evaluate(() => window.__MR__?.state());
@@ -90,7 +90,7 @@ check("menu: Play daily button present", await page.locator(".daily-play").count
 check("menu: leaderboard panel present", await page.locator(".board-panel").count() === 1);
 check("menu: board says LOCAL (browser cannot reach the RPC here)", menuText.includes("LOCAL"));
 check("menu: board empty state", menuText.includes("No runs yet. Be the first."));
-// Phase 7: the Quests section is gone from the menu entirely.
+// the Quests section is gone from the menu entirely.
 check("menu: no quests section anywhere", (await page.locator(".quests").count()) === 0);
 check("menu: no quest links anywhere", (await page.locator(".quest-links").count()) === 0);
 check("menu: no 'Quests' text anywhere", menuText.includes("Quests") === false);
@@ -171,7 +171,7 @@ await sleep(300);
 const classicBoard = await page.evaluate(() => JSON.parse(localStorage.getItem("meteor-rush-board-classic") ?? "[]"));
 check("classic: classic board saved the run", classicBoard.length === 1 && classicBoard[0].score > 0 && classicBoard[0].dayId === null, `entries=${classicBoard.length}`);
 check("gameover: classic board shown", (await page.locator(".gameover .board-title").innerText()).includes("Leaderboard"));
-check("gameover: no quests anywhere (Phase 7)", await page.locator(".gameover .quests").count() === 0);
+check("gameover: no quests anywhere", await page.locator(".gameover .quests").count() === 0);
 await page.locator(".gameover .btn-primary").click();
 await sleep(1000);
 s = await state(page);
@@ -211,7 +211,7 @@ await ensureLoggedIn(mpage, sleep);
 const mOverflow = await mpage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 check("mobile: menu fits, no horizontal overflow", mOverflow <= 0, `overflow=${mOverflow}px`);
 check("mobile: daily card visible", await mpage.locator(".daily-card").isVisible());
-check("mobile: no quests anywhere (Phase 7)", (await mpage.locator(".quests").count()) === 0);
+check("mobile: no quests anywhere", (await mpage.locator(".quests").count()) === 0);
 await mpage.locator(".overlay.menu").evaluate((el) => { el.scrollTop = el.scrollHeight; });
 await sleep(300);
 await mpage.screenshot({ path: "tests/shot4-mobile.png" });

@@ -1,5 +1,5 @@
-// Meteor Rush Phase 5 login verification.
-// Covers the Tap Dojo login pattern, reused here: Adena connect +
+// Login checks.
+// Covers: Adena connect +
 // install box + account change + DoContract submit, Telegram
 // auto-login + CloudStorage + reload keeps the same wallet, export
 // (words + key, legacy key-only), import (round-trip + bad seed),
@@ -7,7 +7,7 @@
 // The Adena-submit context reaches the real RPC through the deploy
 // shim (--host-resolver-rules to 127.0.0.1:443); the other contexts
 // cannot (VM proxy), so their chain-board fetch fails honestly to LOCAL.
-// Run: node tests/phase5-login-verify.mjs   (vite preview on :4176 first)
+// Run: node tests/login.mjs   (vite preview on :4176 first)
 import { readFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { randomBytes, createHash } from "node:crypto";
@@ -16,7 +16,7 @@ import { chromium } from "playwright";
 const results = [];
 const check = (name, ok, extra = "") => {
   results.push({ name, ok });
-  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? " — " + extra : ""}`);
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? ", " + extra : ""}`);
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const BASE = "http://localhost:4176/?renderer=canvas";
@@ -140,7 +140,7 @@ const menuAddr = (page) => page.locator(".menu .wallet-addr").innerText().catch(
       // v2 is not deployed yet, so here it is stubbed LIVE (same
       // envelope shape as the real v1 render) so the chain-save
       // button shows and the submit wiring can be proven. The
-      // not-live-yet state is covered separately in phase5-verify.
+      // not-live-yet state is covered separately in onchain.mjs.
       await route.fulfill({ status: 200, contentType: "application/json", body: realBoardJson });
     } else if (url.includes("bank%2Fbalances")) {
       await route.fulfill({ status: 200, contentType: "application/json", body: realBalanceJson });

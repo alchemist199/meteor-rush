@@ -1,4 +1,4 @@
-// METEOR RUSH — local leaderboard (Phase 4).
+// Local leaderboard.
 // Top 10 runs per board, stored in localStorage. Two boards: classic
 // (all-time) and one per daily challenge day. No fake players, no made
 // up names: every entry is a real run on this device, signed "YOU".
@@ -36,7 +36,7 @@ export type BoardKind = "classic" | "daily";
 
 export const MAX_BOARD = 10;
 
-// ---------- Anti-cheat: plausibility cap (Phase 5) ----------
+// ---------- Anti-cheat: plausibility cap ----------
 //
 // A run's score can only come from three sources (see GameScene +
 // config.ts, the numbers below are the real game math, not guesses):
@@ -94,7 +94,7 @@ function read(key: string): BoardEntry[] {
         typeof e === "object" && e !== null &&
         typeof (e as BoardEntry).score === "number" &&
         typeof (e as BoardEntry).name === "string" &&
-        // Phase 5: drop tampered entries on load (score above the
+        // drop tampered entries on load (score above the
         // max a real run of that length could have earned).
         isPlausibleEntry(e as BoardEntry),
     );
@@ -117,7 +117,7 @@ export function loadBoard(kind: BoardKind, dayId?: string): BoardEntry[] {
 
 /**
  * Add a run to a board. Returns the new board and the rank (0-based)
- * if the run made the top 10, or -1 if it didn't. Phase 5: an
+ * if the run made the top 10, or -1 if it didn't. an
  * implausible run (score above the max a real run of that length
  * could have earned) is refused outright and never stored.
  */

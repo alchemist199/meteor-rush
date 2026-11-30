@@ -1,14 +1,14 @@
-// Meteor Rush Phase 5 pure-logic checks (no browser).
+// Chain board parser + anti-cheat cap pure-logic checks (no browser).
 // Bundles src/game/leaderboard.ts + src/lib/gno.ts with esbuild and
 // asserts on the anti-cheat cap (derived from the real game math in
 // config.ts + GameScene.ts) and the chain board parser.
-// Run: node tests/phase5-units.mjs
+// Run: node tests/chain-units.mjs
 import { execSync } from "node:child_process";
 
 const results = [];
 const check = (name, ok, extra = "") => {
   results.push({ name, ok });
-  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? " — " + extra : ""}`);
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? ", " + extra : ""}`);
 };
 
 // localStorage stub for the leaderboard module.

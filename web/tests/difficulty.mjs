@@ -1,10 +1,10 @@
-// Meteor Rush Phase 5 difficulty verification.
+// Difficulty scaling checks.
 // Part A (node): spawn-interval + HP formulas and their numbers.
 // Part B (browser): meteors spawned per 10s at L1 vs L5 vs L10,
 // hits-to-kill per type at L1/L5/L10 (live maxHp + base damage),
 // a L10 heavy still dies to auto-fire before reaching the ship,
 // and a simple bot survives 30s of low-level play.
-// Run: node tests/phase5-difficulty-verify.mjs   (vite preview on :4176 first)
+// Run: node tests/difficulty.mjs   (vite preview on :4176 first)
 import { execSync } from "node:child_process";
 import { chromium } from "playwright";
 import { ensureLoggedIn } from "./helpers.mjs";
@@ -12,7 +12,7 @@ import { ensureLoggedIn } from "./helpers.mjs";
 const results = [];
 const check = (name, ok, extra = "") => {
   results.push({ name, ok });
-  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? " — " + extra : ""}`);
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? ", " + extra : ""}`);
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -37,7 +37,7 @@ check("hits: small 2 -> 3 -> 4 (Astra base 12)", hits("small", 1) === 2 && hits(
 check("hits: heavy 6 -> 9 -> 13 (Astra base 12)", hits("heavy", 1) === 6 && hits("heavy", 5) === 9 && hits("heavy", 10) === 13, `${hits("heavy", 1)}/${hits("heavy", 5)}/${hits("heavy", 10)}`);
 check("hits: energy 4 -> 6 -> 8 (Astra base 12)", hits("energy", 1) === 4 && hits("energy", 5) === 6 && hits("energy", 10) === 8, `${hits("energy", 1)}/${hits("energy", 5)}/${hits("energy", 10)}`);
 
-// Phase 7: boss 1 is 900 HP (was 500), boss 2 1250, boss 3 1600;
+// boss 1 is 900 HP (was 500), boss 2 1250, boss 3 1600;
 // the medium (energy) meteor flies 200-300 (was 140-210).
 check("boss: HP 900 / 1250 / 1600 (boss 1-3)", cfg.BOSS.hpFor(1) === 900 && cfg.BOSS.hpFor(2) === 1250 && cfg.BOSS.hpFor(3) === 1600, `${[1, 2, 3].map((n) => cfg.BOSS.hpFor(n)).join("/")}`);
 check("boss: phase 2 shoots faster (1200ms)", cfg.BOSS.shotIntervalMs === 1200, `got ${cfg.BOSS.shotIntervalMs}`);
@@ -138,7 +138,7 @@ for (const type of ["small", "heavy", "energy"]) {
 }
 
 // --- winnability: a L10 heavy still dies to auto-fire before the ship ---
-// Phase 6: with the HP buff a BARE Astra (12 dmg, 1 bullet) can no
+// with the HP buff a BARE Astra (12 dmg, 1 bullet) can no
 // longer solo an L10 heavy (150 HP) before it reaches the ship, it
 // dies at x~247. That is the intended difficulty, not a bug: a real
 // L10 player has 9 upgrades by then. The bar is a typical L10
@@ -164,7 +164,7 @@ while (Date.now() < deadline) {
   lastHp = t.hp;
   lastSeen = t;
   await clearLevelUps(page);
-  // Phase 7: denser spawns + a possible hpRecovery pick can un-god
+  // denser spawns + a possible hpRecovery pick can un-god
   // the player mid-check, so re-apply god HP every loop.
   await page.evaluate(() => window.__MR__.setHp(9999));
   await sleep(150);

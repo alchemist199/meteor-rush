@@ -1,10 +1,10 @@
-// Meteor Rush Phase 5 size verification.
+// Bullet reach and arena size checks.
 // Part A (node): config numbers + the bullet-reach arithmetic.
 // Part B (browser): at the top and bottom clamps, a live bullet's Y
 // lands inside a small meteor's hitbox spawned at the band edge, and
 // the meteor actually dies to the volley. Astra + Zero in the browser
 // (the two muzzle extremes); Raven is covered by the arithmetic.
-// Run: node tests/phase5-size-verify.mjs   (vite preview on :4176 first)
+// Run: node tests/reach.mjs   (vite preview on :4176 first)
 import { execSync } from "node:child_process";
 import { chromium } from "playwright";
 import { ensureLoggedIn } from "./helpers.mjs";
@@ -12,7 +12,7 @@ import { ensureLoggedIn } from "./helpers.mjs";
 const results = [];
 const check = (name, ok, extra = "") => {
   results.push({ name, ok });
-  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? " — " + extra : ""}`);
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? ", " + extra : ""}`);
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

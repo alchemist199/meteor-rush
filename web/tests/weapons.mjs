@@ -1,6 +1,6 @@
-// Meteor Rush Phase 2 end-to-end verification.
+// Weapons and XP end-to-end checks.
 // Runs against vite preview on port 4176 (start it first: npm run preview).
-// Usage: node tests/phase2-verify.mjs
+// Usage: node tests/weapons.mjs
 //
 // NOTE: normal play earns XP, so a level-up modal can open at any time and
 // pause the game. Every wait that needs the game running goes through
@@ -12,7 +12,7 @@ const BASE = "http://localhost:4176/?renderer=canvas";
 const results = [];
 const check = (name, ok, extra = "") => {
   results.push({ name, ok });
-  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? " — " + extra : ""}`);
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? ", " + extra : ""}`);
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const state = (page) => page.evaluate(() => window.__MR__?.state());
@@ -68,7 +68,7 @@ let s = await state(page);
 check("play: run state is playing", s?.state === "playing", JSON.stringify(s));
 check("hud: XP bar + level visible", (await page.locator(".xp-bar").count()) === 1);
 
-// ---- shrink (Phase 5): Astra clamps at the smaller size again ----
+// ---- shrink: Astra clamps at the smaller size again ----
 await page.keyboard.down("ArrowUp");
 await sleep(2200);
 await page.keyboard.up("ArrowUp");
@@ -209,7 +209,7 @@ check(
   `boss=${JSON.stringify(s.boss)}, score ${scoreBeforeBoss} -> ${s.score}`,
 );
 
-// ---- Game over + PLAY AGAIN still work (Phase 1 regression) ----
+// ---- Game over + PLAY AGAIN still work (core regression) ----
 // Attempt loop: a level-up modal can open mid-wait and let the killer
 // meteor sail past (hits are ignored while the modal is open), and a
 // random hit can re-arm invulnerability, so retry until the run ends.
@@ -219,7 +219,7 @@ for (let i = 0; i < 5 && !isOver; i++) {
   await page.evaluate(() => window.__MR__.setHp(5));
   // Wait out any invulnerability window (see shield test above) so the
   // killer meteor actually lands. A random hit during the wait would kill
-  // the player early (hp 5) — that still satisfies the checks below.
+  // the player early (hp 5), that still satisfies the checks below.
   await pollFor(page, (x) => !x.invulnerable || x.state === "over", 3000);
   s = await state(page);
   if (s.state === "over") {

@@ -1,4 +1,4 @@
-// METEOR RUSH — in-browser BIP39 wallet (Phase 5).
+// In-browser BIP39 wallet.
 // Same proven pattern as Tap Dojo / Arena Fantasy: 16 bytes entropy
 // -> 12 words from the VENDORED canonical wordlist
 // (/vendor/bip39-words.js sets window.BIP39_WORDS) -> PBKDF2 seed ->

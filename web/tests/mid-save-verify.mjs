@@ -1,4 +1,4 @@
-// Meteor Rush Phase 7.2 verification: mid-run save comes back at
+// Mid-run save checks: the save comes back at
 // every level-up. Save once in a run, then open the next level-up
 // modal: the "Save score on chain" button must be there again, with
 // no stale "saved" or error text from the earlier save. In this
@@ -14,7 +14,7 @@ import { ensureLoggedIn } from "./helpers.mjs";
 const results = [];
 const check = (name, ok, extra = "") => {
   results.push({ name, ok });
-  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? " — " + extra : ""}`);
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? ", " + extra : ""}`);
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

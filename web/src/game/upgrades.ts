@@ -1,4 +1,4 @@
-// METEOR RUSH — Phase 2 upgrade system.
+// Upgrade system.
 // The pool, rarity roll, and effect application. The scene owns the live
 // PlayerStats object; this module only describes upgrades and mutates it.
 
@@ -34,7 +34,7 @@ export interface PlayerStats {
   weapons: Set<WeaponId>;
 }
 
-/** Phase 3: base stats come from the picked character (Astra = old defaults). */
+/** base stats come from the picked character (Astra = old defaults). */
 export function baseStats(charId: CharacterId = "astra"): PlayerStats {
   const c = CHARACTERS[charId];
   return {
@@ -185,7 +185,7 @@ export const UPGRADES: UpgradeDef[] = [
     desc: "Dead meteors blow up the ones next to them.",
     rarity: "Epic",
     maxStacks: 3,
-    // Phase 6: availability used to ignore maxStacks, so Chain boom
+    // availability used to ignore maxStacks, so Chain boom
     // could be offered (and stacked) forever.
     available: (s) => s.plasmaExplosion < 3,
     apply: (s) => {

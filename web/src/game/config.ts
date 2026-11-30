@@ -1,4 +1,4 @@
-// METEOR RUSH — tuning constants (Phase 1).
+// Tuning constants.
 // All gameplay numbers live here so balancing never touches the engine.
 
 export const GAME_WIDTH = 1280;
@@ -6,13 +6,13 @@ export const GAME_HEIGHT = 720;
 
 export const PLAYER = {
   x: 150,
-  // Phase 6: the player can now move forward (right) a little and
+  // the player can now move forward (right) a little and
   // back left again. The clamp [120, 280] keeps her on the left side
   // of the arena; meteors still come from the right. She starts at
   // x 150, so she can push 130px forward and 30px back.
   minX: 120,
   maxX: 280,
-  // Phase 6: shrunk ~23% again (was 124). The user played the live
+  // shrunk ~23% again (was 124). The user played the live
   // build and the characters were still too big. One displayHeight
   // serves all three characters, so this one number shrinks Astra,
   // Raven and Zero together (scale 96/124 = 0.774).
@@ -40,11 +40,11 @@ export const PLAYER = {
 } as const;
 
 export const METEORS = {
-  // Phase 6: base HP raised ~x1.5 (small 12 -> 18, heavy 48 -> 72,
+  // base HP raised ~x1.5 (small 12 -> 18, heavy 48 -> 72,
   // energy 26 -> 40). The user played the live build and the meteors
   // still died too fast. Rates and caps unchanged, so level 1 is
   // tougher too, not just the late game.
-  // Phase 7: the MEDIUM (energy) meteor was too slow and too easy to
+  // the MEDIUM (energy) meteor was too slow and too easy to
   // kill, so its speed jumps to 200-300 (was 140-210). Small and
   // heavy speeds are unchanged.
   small: { radius: 24, hp: 18, speedMin: 190, speedMax: 280, score: 50, damage: 10, weight: 0.62, hpPerLevel: 0.15, hpCapMult: 3 },
@@ -56,7 +56,7 @@ export type MeteorType = keyof typeof METEORS;
 
 /**
  * Meteor HP at a level: base x (1 + rate x (level - 1)), capped at
- * base x capMult. Phase 6 numbers (base x1.5): small 18 -> L5 29 ->
+ * base x capMult. Current numbers (base x1.5): small 18 -> L5 29 ->
  * L10 42 (cap 54). Heavy 72 -> L5 107 -> L10 150 (cap 180). Energy
  * 40 -> L5 64 -> L10 94 (cap 120). With Astra's base damage 12,
  * hits-to-kill go small 2 -> 3 -> 4, heavy 6 -> 9 -> 13, energy
@@ -70,14 +70,10 @@ export function hpForLevel(type: MeteorType, level: number): number {
 }
 
 /**
- * Phase 6: meteors also fly faster at higher levels: +4% per level,
- * capped at x1.5 (reached at level 14). L1 x1.00, L5 x1.16, L10
- * x1.36. A heavy at L10 crosses the arena ~26% faster than at L1,
- * so the player has less time to chew through its 150 HP.
- * Phase 7: steeper, +6% per level, cap x1.7 (reached at level 13).
- * L1 x1.00, L5 x1.24, L10 x1.54. From level 2 the pressure is
- * meant to be felt: more meteors AND faster ones, the game is hard
- * on purpose now.
+ * Meteors fly faster at higher levels: +6% per level, capped at x1.7
+ * (reached at level 13). L1 x1.00, L5 x1.24, L10 x1.54. From level 2
+ * the pressure is meant to be felt: more meteors AND faster ones, the
+ * game is hard on purpose.
  */
 export function speedFactorForLevel(level: number): number {
   const l = Math.max(1, Math.floor(level));
@@ -85,22 +81,22 @@ export function speedFactorForLevel(level: number): number {
 }
 
 export const SPAWN = {
-  // Phase 5: spawn interval scales with LEVEL, not time. The old
+  // spawn interval scales with LEVEL, not time. The old
   // time ramp (1150 -> 520ms over 120s) felt nearly constant, the
   // user called the game too easy. Level 1 is exactly as before.
   startIntervalMs: 1150,
-  // Phase 7: each level multiplies the interval by 0.85 (was 0.9),
+  // each level multiplies the interval by 0.85 (was 0.9),
   // so from level 2 the rain is denser: L2 978, L5 600, L8 369,
   // floor binds at L9. Level 1 is untouched.
   perLevelFactor: 0.85,
-  // Phase 7: floor 400 -> 320ms, and maxActive 14 -> 16, so the
+  // floor 400 -> 320ms, and maxActive 14 -> 16, so the
   // late game can actually fill the screen.
   floorMs: 320,
   maxActive: 16,
   // After these times (s), heavy / energy weights grow.
   heavyUnlockAt: 25,
   energyUnlockAt: 12,
-  // Phase 6: spawn band widened to what the smaller bullets can
+  // spawn band widened to what the smaller bullets can
   // actually reach. Bullet Y at the top clamp is minY + muzzleY:
   // Astra/Raven 106 - 17 = 89, Zero 106 - 12 = 94 (worst). At the
   // bottom clamp: Astra/Raven 664 - 17 = 647 (worst), Zero 664 - 12
@@ -128,10 +124,10 @@ export const SCORE = {
   survivalPerSecond: 10,
 } as const;
 
-// ---------- Phase 2: XP / levels ----------
+// ---------- XP / levels ----------
 
 // XP granted per meteor destroyed (energy meteors pay more, per spec).
-// Phase 6: halved (small 10 -> 5, heavy 25 -> 12, energy 40 -> 20,
+// halved (small 10 -> 5, heavy 25 -> 12, energy 40 -> 20,
 // boss 200 -> 100). The user reached level 11 in 77 seconds on the
 // live build; levels came way too fast. Combined with the steeper
 // curve below, the pace is roughly 2x slower.
@@ -143,13 +139,13 @@ export const XP = {
 } as const;
 
 /** XP needed to go from `level` to `level + 1`.
- * Phase 6: 50 + (level - 1) * 35, was 40 + (level - 1) * 30.
+ * 50 + (level - 1) * 35, was 40 + (level - 1) * 30.
  * XP to reach level 11 is now 2075, was 1750. */
 export function xpForLevel(level: number): number {
   return 50 + (level - 1) * 35;
 }
 
-// ---------- Phase 2: weapons ----------
+// ---------- weapons ----------
 
 export type WeaponId = "energy" | "plasma" | "missile" | "laser" | "explosive";
 
@@ -217,7 +213,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   },
 } as const;
 
-// ---------- Phase 2: power-ups ----------
+// ---------- power-ups ----------
 
 export type PowerUpType = "shield" | "hp" | "rapid";
 
@@ -228,7 +224,7 @@ export const POWERUPS: Record<PowerUpType, { name: string; texture: string; drop
 } as const;
 
 /** Chance a destroyed meteor drops a power-up (heavy/energy drop more).
- * Phase 6: cut to roughly a quarter of the old rates (small 0.08 ->
+ * cut to roughly a quarter of the old rates (small 0.08 ->
  * 0.02, heavy 0.20 -> 0.05, energy 0.15 -> 0.04). The user played
  * the live build and shields / repairs / rapid fire rained down;
  * they should be rare now. Boss drops are unchanged (earned, not
@@ -238,12 +234,12 @@ export const POWERUP_DROP = { small: 0.02, heavy: 0.05, energy: 0.04 } as const;
 export const RAPID_DURATION_MS = 8000;
 export const MAX_SHIELD_CHARGES = 3;
 
-// ---------- Phase 2: boss ----------
+// ---------- boss ----------
 
 export const BOSS = {
   name: "Big Rock",
   radius: 92,
-  /** HP of boss #n (n starts at 1). Phase 7: 900 + (n-1)*350 (was
+  /** HP of boss #n (n starts at 1). 900 + (n-1)*350 (was
    * 500 + (n-1)*150). The user wants the boss to feel hard from the
    * very first one at 60s: boss 1 is 900 HP, boss 2 is 1250, boss 3
    * is 1600. Astra's base DPS is ~46, so boss 1 still dies to a
@@ -256,10 +252,10 @@ export const BOSS = {
   /** First boss at 60s; next one 75s after the previous dies. */
   firstAtSec: 60,
   respawnAfterSec: 75,
-  /** Phase 2 (enraged) below this HP fraction. */
+  /** Boss phase 2 (enraged) below this HP fraction. */
   phase2Below: 0.5,
-  /** Enemy orb fired in phase 2. Phase 7: 1500 -> 1200ms, the
-   * enraged boss shoots faster too. */
+  /** Enemy orb fired in boss phase 2, every 1200ms. The enraged boss
+   * shoots faster too. */
   shotIntervalMs: 1200,
   shotSpeed: 300,
   shotDamage: 12,

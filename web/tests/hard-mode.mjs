@@ -1,11 +1,11 @@
-// Meteor Rush Phase 7 verification.
+// Harder difficulty checks.
 // Part A (node): boss HP, energy speed, spawn/speed factors, character
 // prices (characters.ts + gno.ts constants), realm v2 pkgpath.
 // Part B (browser): quests gone, no "Gnome Tavern Hackathon" text
 // anywhere, EVENT banner + TBA modal, character prices + locked cards,
 // level-up save button, game-over Continue (10 GNOT) error path,
 // __MR__.resume() keeps the level, boss maxHp 900 live, energy vx.
-// Run: node tests/phase7-verify.mjs   (vite preview on :4176 first)
+// Run: node tests/hard-mode.mjs   (vite preview on :4176 first)
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
@@ -14,7 +14,7 @@ import { ensureLoggedIn } from "./helpers.mjs";
 const results = [];
 const check = (name, ok, extra = "") => {
   results.push({ name, ok });
-  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? " — " + extra : ""}`);
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? ", " + extra : ""}`);
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -145,7 +145,7 @@ check("energy: live vx is -200..-300 at L1", energy !== undefined && energy.vx >
 
 // ---- game over: Continue (10 GNOT) error path, then resume hook ----
 // setHp(0) alone does not end the run (death lands on a hit), so do
-// what phase2 does: 5 HP, wait out invulnerability, spawn a meteor
+// what the weapons suite does: 5 HP, wait out invulnerability, spawn a meteor
 // onto the ship.
 let isOver = false;
 for (let i = 0; i < 5 && !isOver; i++) {
@@ -193,7 +193,7 @@ check("resume: state is playing again", s?.state === "playing", s?.state);
 check("resume: same level kept", s?.level === levelAtLoss, `level ${s?.level} vs ${levelAtLoss}`);
 check("resume: HP full", s?.hp === s?.maxHp, `hp=${s?.hp}/${s?.maxHp}`);
 
-await page.screenshot({ path: "tests/shot7-phase7.png" });
+await page.screenshot({ path: "tests/shot7-hard-mode.png" });
 
 check("no page errors", pageErrors.length === 0, pageErrors.join(" | "));
 await browser.close();

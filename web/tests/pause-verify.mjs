@@ -1,4 +1,4 @@
-// Meteor Rush Phase 7.2 verification: pause / quit.
+// Pause / quit checks.
 // Desktop: Esc pauses (overlay + frozen clock + frozen score), Esc
 // again resumes. The ⏸ button in the HUD pauses on every platform.
 // Resume returns to play. Quit run goes back to the menu and the
@@ -11,7 +11,7 @@ import { ensureLoggedIn } from "./helpers.mjs";
 const results = [];
 const check = (name, ok, extra = "") => {
   results.push({ name, ok });
-  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? " — " + extra : ""}`);
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? ", " + extra : ""}`);
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

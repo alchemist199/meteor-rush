@@ -77,7 +77,7 @@ body {
 .hud-stat span { display: block; font-size: 10px; letter-spacing: 0.2em; color: #8fb4d8; font-weight: 700; }
 .hud-stat b { font-size: 18px; }
 
-/* ---------- XP row (Phase 2) ---------- */
+/* ---------- XP row ---------- */
 .xp-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .xp-bar {
   flex: 1;
@@ -99,7 +99,7 @@ body {
   letter-spacing: 0.12em;
 }
 
-/* ---------- Ult row + mute (Phase 3) ---------- */
+/* ---------- Ult row + mute ---------- */
 .ult-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .ult-label { font-size: 10px; font-weight: 800; letter-spacing: 0.12em; color: #ffd166; white-space: nowrap; }
 .ult-bar {
@@ -141,7 +141,7 @@ body {
 }
 .mute-btn:hover { background: rgba(120, 170, 255, 0.12); }
 
-/* ---------- Character select (Phase 3) ---------- */
+/* ---------- Character select ---------- */
 .char-card {
   font-family: inherit;
   text-align: left;
@@ -155,7 +155,7 @@ body {
 }
 .char-ult { font-size: 12px; color: #ffd166; line-height: 1.45; margin-top: 6px; }
 
-/* ---------- Boss bar (Phase 2) ---------- */
+/* ---------- Boss bar ---------- */
 .boss-bar {
   position: absolute;
   top: 64px; left: 50%;
@@ -183,9 +183,9 @@ body {
   font-size: 10px; font-weight: 800; letter-spacing: 0.08em;
 }
 
-/* ---------- Level-up modal (Phase 2) ---------- */
+/* ---------- Level-up modal ---------- */
 .levelup .levelup-panel { text-align: center; width: 100%; max-width: 860px; }
-/* Phase 7.2: pause overlay (same look as the level-up modal). */
+/* pause overlay (same look as the level-up modal). */
 .pause .pause-panel {
   text-align: center;
   width: 100%;
@@ -238,7 +238,7 @@ body {
 .card-name { font-size: 19px; font-weight: 900; margin: 8px 0 8px; line-height: 1.15; }
 .card-desc { font-size: 13px; color: #aebadb; line-height: 1.5; }
 
-/* ---------- Save button inside the level-up modal (Phase 7) ---------- */
+/* ---------- Save button inside the level-up modal ---------- */
 .levelup-save { margin-top: 20px; text-align: center; }
 .levelup-save .save-note { margin-top: 10px; }
 
@@ -329,7 +329,7 @@ body {
 
 .best-line { margin-top: 12px; color: #ffd166; font-size: 13px; letter-spacing: 0.12em; }
 
-/* ---------- EVENT banner (Phase 7) ---------- */
+/* ---------- EVENT banner ---------- */
 .event-banner {
   display: block;
   margin: 14px 0 12px;
@@ -367,7 +367,7 @@ body {
   border: 1px solid rgba(69, 243, 255, 0.4);
 }
 .char-card.locked { opacity: 0.55; border-color: rgba(140, 160, 200, 0.25); }
-/* Phase 7.2: the character art shows on each roster card (the cards
+/* the character art shows on each roster card (the cards
    were text-only, the art only appeared in the showcase above them).
    Cover + top keeps the head visible, the art is a tall portrait. */
 .char-art {
@@ -424,7 +424,7 @@ body {
 .over-buttons { display: flex; gap: 12px; justify-content: center; }
 .over-note { margin-top: 16px; font-size: 12px; color: #7e8db1; }
 
-/* ---------- Daily challenge card (Phase 4) ---------- */
+/* ---------- Daily challenge card ---------- */
 .daily-card {
   margin-top: 18px;
   padding: 14px 18px;
@@ -441,7 +441,7 @@ body {
 .daily-sub { font-size: 12.5px; color: #aebadb; margin-top: 2px; }
 .daily-play { margin-left: auto; }
 
-/* ---------- Leaderboard (Phase 4) ---------- */
+/* ---------- Leaderboard ---------- */
 .board-panel { margin-top: 18px; }
 .board-title { font-size: 13px; font-weight: 900; letter-spacing: 0.18em; color: #eef2ff; margin-bottom: 8px; }
 .board-tag {
@@ -474,7 +474,7 @@ body {
 .board-rank-line { color: #ffd166; font-weight: 900; letter-spacing: 0.14em; font-size: 14px; margin-bottom: 12px; }
 .over-board { margin: 4px 0 18px; text-align: left; }
 
-/* ---------- Daily goal chip in the HUD (Phase 4) ---------- */
+/* ---------- Daily goal chip in the HUD ---------- */
 .daily-chip {
   margin-top: 6px;
   font-size: 11px;
@@ -499,7 +499,7 @@ body {
   .levelup-card { width: 100%; max-width: 340px; }
 }
 
-/* ---------- Wallet + on-chain save (Phase 5) ---------- */
+/* ---------- Wallet + on-chain save ---------- */
 .wallet-row {
   display: flex;
   align-items: center;
@@ -540,7 +540,7 @@ body {
 .word b { color: #45f3ff; margin-right: 6px; }
 .wallet-addr-line { font-size: 12px; color: #93a5c9; margin-bottom: 16px; word-break: break-all; }
 
-/* ---------- Login + wallet settings (Phase 5) ---------- */
+/* ---------- Login + wallet settings ---------- */
 .login .panel, .settings .panel { max-width: 560px; text-align: center; }
 .login-panel h1 { font-size: 44px; line-height: 0.95; margin: 6px 0 4px; }
 .tg-hello { font-size: 13px; font-weight: 800; color: #7de8a8; margin: 8px 0 4px; }
@@ -569,7 +569,7 @@ body {
 .import-btn { width: 100%; margin-top: 10px; }
 .settings-faucet { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 
-/* ---------- Portrait phones (Phase 6: Telegram Mini App + mobile browsers) ----------
+/* ---------- Portrait phones (Telegram Mini App + mobile browsers) ----------
    The old layout forced a 16:9 stage on every screen, so on a tall
    portrait phone the game was a tiny letterboxed strip with huge
    black bars above and below. In portrait the stage goes full-bleed
@@ -604,9 +604,3 @@ body {
   .boss-bar { top: 118px; }
   .hint { bottom: 8px; padding: 0 48px; font-size: 11px; }
 }
-
-/* ---------- On-screen up/down buttons: REMOVED in Phase 7.1 ----------
-   The ▲▼ buttons are gone everywhere now. Drag is the only move
-   control on touch screens (it works in Telegram and in a plain
-   mobile browser alike), so no Telegram-vs-browser split can bring
-   the buttons back. */

@@ -1,6 +1,6 @@
-// Meteor Rush Phase 3 end-to-end verification.
+// Characters and ultimates end-to-end checks.
 // Runs against vite preview on port 4176 (start it first: npm run preview).
-// Usage: node tests/phase3-verify.mjs
+// Usage: node tests/characters.mjs
 //
 // Covers: character select (Raven + Zero playable, own art/stats), all three
 // ultimates (trigger, effect, cooldown), procedural audio + mute toggle,
@@ -12,7 +12,7 @@ const BASE = "http://localhost:4176/?renderer=canvas&unlock=1";
 const results = [];
 const check = (name, ok, extra = "") => {
   results.push({ name, ok });
-  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? " — " + extra : ""}`);
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? ", " + extra : ""}`);
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const state = (page) => page.evaluate(() => window.__MR__?.state());

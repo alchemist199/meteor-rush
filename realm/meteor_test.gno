@@ -149,7 +149,7 @@ func TestRender(t *testing.T) {
 	uassert.Equal(t, true, strings.Contains(badOut, "bad day id"), "bad day id is a plain error line")
 }
 
-// ---------- Phase 7: paid characters + continues ----------
+// ---------- paid characters + continues ----------
 
 func TestBuyCharacter(t *testing.T) {
 	buyCharacter("g1jane", "raven", chain.Coins{{Denom: "ugnot", Amount: 50_000_000}})

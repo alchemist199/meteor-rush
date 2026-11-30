@@ -1,29 +1,26 @@
-// Phase 5 final verification (node tests/phase5-verify.mjs).
+// On-chain board checks (node tests/onchain.mjs).
 // Runs against the preview server on :4176.
 //
-// What it proves, and what it does NOT prove (honest split):
+// What it proves:
 // - The menu board renders the REAL on-chain board: the browser's
 //   abci_query calls are served with the REAL RPC responses, fetched
 //   live via curl in node, because the headless browser cannot reach
 //   the Onyx RPC through the VM egress proxy (Chromium CONNECT fails
 //   even with explicit proxy settings; curl works). The live RPC read
 //   itself is proven by the curl. Nothing here fakes chain data.
-// - The live signed submit CANNOT land on realm v1: v1 SubmitScore
-//   is non-crossing (proven by a real failed tx, see live-submit.mjs
-//   + live-submit.log). Realm v2 is not deployed yet (hard limit),
-//   so this suite proves the app's submit wiring (v2 shape, 3 args,
-//   no player) through the mocked Adena in phase5-login-verify, and
-//   proves the in-app path fails HONESTLY (no fake success) when the
-//   chain cannot be reached, plus the not-live-yet state of the
-//   game-over screen.
+// - The app reads and writes realm v2 (meteor2). The old v1 realm
+//   is broken and never accepted a score.
+// - The in-app submit fails HONESTLY (no fake success) when the
+//   chain cannot be reached, and the game-over screen shows a plain
+//   note instead of a save button when the realm probe says the
+//   realm is not live yet.
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { ensureLoggedIn } from "./helpers.mjs";
 
 const BASE = "http://localhost:4176/?renderer=canvas";
-const REALM = "gno.land/r/g16hucg22xp3nvd95sr7qawwfs5hujwpelcx033j/meteor";
-const SUBMIT_REALM = "gno.land/r/g16hucg22xp3nvd95sr7qawwfs5hujwpelcx033j/meteor2";
+const REALM = "gno.land/r/g16hucg22xp3nvd95sr7qawwfs5hujwpelcx033j/meteor2";
 const DEPLOY_ADDR = "g16hucg22xp3nvd95sr7qawwfs5hujwpelcx033j";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -33,11 +30,11 @@ const failures = [];
 function check(name, cond, detail = "") {
   if (cond) {
     pass += 1;
-    console.log(`PASS ${name}${detail ? " — " + String(detail).slice(0, 120) : ""}`);
+    console.log(`PASS ${name}${detail ? ", " + String(detail).slice(0, 120) : ""}`);
   } else {
     fail += 1;
     failures.push(name);
-    console.log(`FAIL ${name}${detail ? " — " + String(detail).slice(0, 200) : ""}`);
+    console.log(`FAIL ${name}${detail ? ", " + String(detail).slice(0, 200) : ""}`);
   }
 }
 
@@ -61,8 +58,7 @@ function rpcFetch(path, dataHex) {
 const boardHex = Buffer.from(`${REALM}:`, "utf8").toString("hex");
 const realBoardJson = rpcFetch("vm/qrender", "0x" + boardHex);
 const realBalanceJson = rpcFetch(`bank/balances/${DEPLOY_ADDR}`, "0x");
-// The live board is currently empty ("No runs yet"), because the v1
-// SubmitScore can never land a score (see live-submit.mjs).
+// The live board holds real scores now, fetched from v2.
 const boardText = Buffer.from(JSON.parse(realBoardJson).result.response.ResponseBase.Data, "base64").toString("utf8");
 console.log("live board text:", JSON.stringify(boardText));
 
@@ -75,7 +71,7 @@ async function installRoutes(page, submitLive) {
       const dataHex = (new URL(url).searchParams.get("data") || "").replace(/^0x/, "");
       let decoded = "";
       try { decoded = Buffer.from(dataHex, "hex").toString("utf8"); } catch { /* keep "" */ }
-      if (decoded.startsWith(SUBMIT_REALM)) {
+      if (decoded.startsWith(REALM)) {
         if (submitLive) {
           await route.fulfill({ status: 200, contentType: "application/json", body: realBoardJson });
         } else {
@@ -112,8 +108,8 @@ async function dieFast(page) {
 
 // 0. Static: the deployed paths are wired in the source.
 const gnoSrc = readFileSync("src/lib/gno.ts", "utf8");
-check("REALM_PKGPATH is the deployed v1 path", gnoSrc.includes(REALM), REALM);
-check("SUBMIT_REALM_PKGPATH is the v2 path", gnoSrc.includes(SUBMIT_REALM), SUBMIT_REALM);
+check("REALM_PKGPATH is the v2 path", gnoSrc.includes(REALM), REALM);
+check("SUBMIT_REALM_PKGPATH is the v2 path", gnoSrc.includes(REALM), REALM);
 
 const browser = await chromium.launch({ headless: true });
 
@@ -136,13 +132,12 @@ const browser = await chromium.launch({ headless: true });
   check("wallet create shows an address", addr.trim().startsWith("g1"), addr.trim());
   check("kind tag says IN-APP", (await page.locator(".menu .wallet-kind").innerText()) === "IN-APP");
 
-  // On-chain board: the real render text, served live. The board is
-  // empty right now (v1 cannot take scores), so the honest empty
-  // state renders under the ON-CHAIN tag.
+  // On-chain board: the real render text, served live. The board holds
+  // real scores, rendered as rows under the ON-CHAIN tag.
   const tag = (await page.locator(".menu .board-tag").first().innerText()).trim();
   check("menu board tag says ON-CHAIN", tag === "ON-CHAIN", tag);
-  const boardEmpty = (await page.locator(".menu .board-empty").first().textContent()) || "";
-  check("menu board shows the honest empty state", boardEmpty.includes("No runs yet"), boardEmpty);
+  const rows = await page.locator(".menu .board-row").count();
+  check("menu board shows the real on-chain entries", rows >= 1, `${rows} rows`);
 
   // Daily determinism: the same day id on this load.
   const dayId1 = (await page.locator(".menu .daily-eyebrow").first().textContent()) || "";

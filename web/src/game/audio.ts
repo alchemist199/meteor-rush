@@ -1,4 +1,4 @@
-// Phase 3: procedural WebAudio sound effects. No audio files anywhere.
+// procedural WebAudio sound effects. No audio files anywhere.
 // Mute is saved in localStorage so it sticks between visits.
 const MUTE_KEY = "meteor-rush-muted";
 

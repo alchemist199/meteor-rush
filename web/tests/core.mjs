@@ -1,6 +1,6 @@
-// Meteor Rush Phase 1 end-to-end verification.
+// Core game end-to-end checks.
 // Runs against vite preview on port 4176 (start it first: npm run preview).
-// Usage: node tests/phase1-verify.mjs
+// Usage: node tests/core.mjs
 import { chromium } from "playwright";
 import { ensureLoggedIn } from "./helpers.mjs";
 
@@ -8,12 +8,12 @@ const BASE = "http://localhost:4176/?renderer=canvas";
 const results = [];
 const check = (name, ok, extra = "") => {
   results.push({ name, ok });
-  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? " — " + extra : ""}`);
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? ", " + extra : ""}`);
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const state = (page) => page.evaluate(() => window.__MR__?.state());
 
-// Phase 2 mechanics can open a level-up modal at any time (XP from bullet
+// Level-up mechanics can open a modal at any time (XP from bullet
 // kills) and pause the game; click through any open modal(s) until playing.
 async function clearLevelUps(page) {
   for (let i = 0; i < 10; i++) {

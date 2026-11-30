@@ -1,18 +1,18 @@
-// Meteor Rush Phase 6 portrait verification (Telegram Mini App +
+// Portrait phones end-to-end checks (Telegram Mini App +
 // mobile browsers). A real phone viewport (390x844) with a mocked
 // Telegram WebApp (expand + ready + a user + CloudStorage). Checks:
 // the stage + canvas fill the portrait screen (no letterbox), the
 // menu stacks and reads without zooming, drag moves the character,
 // the on-screen up/down buttons work, and the portrait arena clamps
 // are derived from the tall world. Screenshots read by eye.
-// Run: node tests/phase6-portrait-verify.mjs   (vite preview on :4176 first)
+// Run: node tests/portrait.mjs   (vite preview on :4176 first)
 import { chromium } from "playwright";
 import { ensureLoggedIn } from "./helpers.mjs";
 
 const results = [];
 const check = (name, ok, extra = "") => {
   results.push({ name, ok });
-  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? " — " + extra : ""}`);
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? ", " + extra : ""}`);
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -87,7 +87,7 @@ await sleep(700);
 await page.mouse.up();
 s = await state();
 check("portrait: drag moves the character down", s.playerY > y0 + 50, `${y0} -> ${s.playerY}`);
-// Phase 7: the on-screen up/down buttons are GONE inside Telegram
+// the on-screen up/down buttons are GONE inside Telegram
 // (drag is the only move control there). The hint says so too.
 check("portrait: no up/down buttons inside Telegram", (await page.locator(".touch-nav").count()) === 0);
 const hintText = await page.locator(".hint").innerText();
@@ -105,7 +105,7 @@ s = await state();
 check("portrait: bottom clamp ~1502 in the tall world", s.playerY >= 1450 && s.playerY <= 1520, `y=${s.playerY}`);
 await page.screenshot({ path: "tests/shot6-portrait-game.png" });
 
-// --- Phase 7.1: same portrait screen, plain mobile browser (no
+// --- same portrait screen, plain mobile browser (no
 // Telegram): the up/down buttons are GONE here too, drag is the only
 // move control everywhere. The hint says so too.
 const page2 = await ctx.newPage();

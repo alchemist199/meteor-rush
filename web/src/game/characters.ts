@@ -1,4 +1,4 @@
-// Phase 3: playable characters. One def per character: base stats, art,
+// playable characters. One def per character: base stats, art,
 // glow color, and ultimate. Copy is human voice on purpose, short and casual.
 export type CharacterId = "astra" | "raven" | "zero";
 
@@ -21,7 +21,7 @@ export interface CharacterDef {
   glowCss: string;
   ultName: string;
   ultLine: string;
-  // Phase 7: price in GNOT. Astra is free (starter). Raven 50,
+  // price in GNOT. Astra is free (starter). Raven 50,
   // Zero 100, bought once per wallet on chain (realm BuyCharacter).
   priceGnot: number;
 }

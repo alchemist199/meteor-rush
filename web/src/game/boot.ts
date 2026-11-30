@@ -1,4 +1,4 @@
-// METEOR RUSH — Phaser game lifecycle (separate from React UI).
+// Phaser game lifecycle, separate from the React UI.
 // The React app owns menu / HUD / game-over; Phaser owns the arena.
 
 import Phaser from "phaser";
@@ -18,7 +18,7 @@ export function createGame(parent: HTMLElement): Phaser.Game {
   const forceCanvas =
     typeof location !== "undefined" &&
     new URLSearchParams(location.search).get("renderer") === "canvas";
-  // Phase 6: portrait phones (Telegram Mini App + mobile browsers) get
+  // portrait phones (Telegram Mini App + mobile browsers) get
   // a portrait world, 720 wide, instead of the 1280x720 landscape
   // world. The old build ran the landscape world inside a 16:9 stage
   // on a tall portrait screen, so the game was a tiny letterboxed
@@ -64,7 +64,7 @@ export function startRun(charId: CharacterId = "astra", mode: RunMode = "classic
   getScene()?.startRun(charId, mode);
 }
 
-// Phase 7: resume the lost run after a paid Continue (10 GNOT).
+// resume the lost run after a paid Continue (10 GNOT).
 // Returns true only if the run actually resumed.
 export function resumeRun(): boolean {
   return getScene()?.resumeRun() ?? false;
@@ -78,7 +78,7 @@ export function fireUltimate(): boolean {
   return getScene()?.fireUltimate() ?? false;
 }
 
-// Phase 7.2: pause / resume / quit the run (Esc, the pause button,
+// pause / resume / quit the run (Esc, the pause button,
 // the pause overlay). Quit deliberately loses the score.
 export function pauseGame(): boolean {
   return getScene()?.pauseGame() ?? false;
@@ -90,13 +90,6 @@ export function resumeGame(): boolean {
 
 export function abandonRun(): void {
   getScene()?.abandonRun();
-}
-
-// Phase 6: on-screen up/down buttons (portrait phones). -1 = up,
-// 1 = down, 0 = released. The scene reads it in updatePlayer.
-export function setTouchMove(dir: -1 | 0 | 1): void {
-  const s = getScene();
-  if (s) s.touchMove = dir;
 }
 
 export function toggleMute(): boolean {

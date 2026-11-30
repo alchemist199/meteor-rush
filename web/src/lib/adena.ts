@@ -1,5 +1,5 @@
-// Adena wallet (the Gno.land browser extension) integration (Phase 5,
-// Tap Dojo pattern). Official docs: https://docs.adena.app/integrations/
+// Adena wallet (the Gno.land browser extension) integration.
+// Official docs: https://docs.adena.app/integrations/
 // Verified against the extension source itself
 // (github.com/onbloc/adena-wallet, packages/adena-extension/src/inject.ts
 // and src/inject/types/transactions.ts):

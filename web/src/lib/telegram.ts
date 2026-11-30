@@ -1,4 +1,4 @@
-// Telegram Mini App bootstrap (Phase 5, Tap Dojo pattern).
+// Telegram Mini App bootstrap.
 // Uses the window.Telegram.WebApp global (the proven pattern: Telegram
 // injects it when the app opens inside Telegram). In a plain browser
 // it is absent and the app still runs as a normal web app.

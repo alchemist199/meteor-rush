@@ -1,6 +1,5 @@
-// METEOR RUSH — GameScene (Phase 1).
-// Phaser 3 arcade scene: Astra (left), meteors from the right, auto-fire.
-// Modules in one scene for Phase 1, split by concern in comments:
+// The game scene: Astra on the left, meteors from the right, auto-fire.
+// One scene, split by concern in the comments below:
 // PlayerController, WeaponSystem, ProjectileSystem, MeteorSpawner,
 // CollisionManager, ScoreManager, GameStateManager.
 
@@ -62,14 +61,14 @@ interface MeteorData {
   wobblePhase: number;
   baseVy: number;
   radius: number;
-  // Phase 6 fix: set the moment a meteor starts dying. destroyMeteor
+  // Set the moment a meteor starts dying. destroyMeteor
   // runs m.destroy() at the END (after the plasma-explosion loop), so
   // without this flag a meteor mid-destruction still looks alive and
   // its own splash (or a neighbour's) re-kills it: destroyMeteor
   // re-entered itself, counted score/destroyed/XP again, and two
   // meteors within splash range recursed into each other until the
   // stack overflowed ("Maximum call stack size exceeded") and the
-  // frame loop wedged forever. See NOTES.md Phase 6.
+  // frame loop wedged forever.
   dying: boolean;
 }
 
@@ -120,11 +119,11 @@ export class GameScene extends Phaser.Scene {
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private keyW!: Phaser.Input.Keyboard.Key;
   private keyS!: Phaser.Input.Keyboard.Key;
-  // Phase 6: Left/Right arrows + A/D move the player forward/back.
+  // Left/Right arrows + A/D move the player forward/back.
   private keyA!: Phaser.Input.Keyboard.Key;
   private keyD!: Phaser.Input.Keyboard.Key;
   private pointerTargetY: number | null = null;
-  // Phase 6: horizontal drag target (null = no drag active).
+  // horizontal drag target (null = no drag active).
   private pointerTargetX: number | null = null;
   private hpGraphics!: Phaser.GameObjects.Graphics;
   private explosion!: Phaser.GameObjects.Particles.ParticleEmitter;
@@ -138,7 +137,7 @@ export class GameScene extends Phaser.Scene {
   // floating texts / flashes / shake; ?bg=0 disables parallax layers.
   private noFx = false;
   private noBg = false;
-  // ---------- Phase 2 state ----------
+  // ---------- XP and weapons ----------
   private stats: PlayerStats = baseStats();
   private xp = 0;
   private level = 1;
@@ -148,10 +147,10 @@ export class GameScene extends Phaser.Scene {
   private weaponTimers: Partial<Record<WeaponId, number>> = {};
   private rapidUntil = 0;
   private nextMeteorId = 1;
-  // Phase 6: total power-ups dropped this run (random drops + boss
+  // total power-ups dropped this run (random drops + boss
   // drops), exposed in __MR__.state() for the rare-drops test.
   private powerupDrops = 0;
-  // Phase 6: live arena size + derived clamps (set in create()).
+  // live arena size + derived clamps (set in create()).
   // Desktop boots 1280x720, portrait phones 720x1280 (boot.ts).
   private arenaW: number = GAME_WIDTH;
   private arenaH: number = GAME_HEIGHT;
@@ -159,9 +158,6 @@ export class GameScene extends Phaser.Scene {
   private playMaxY: number = PLAYER.maxY;
   private spawnMinY: number = SPAWN.minY;
   private spawnMaxY: number = SPAWN.maxY;
-  // Phase 6: on-screen up/down buttons (portrait phones). -1 = up,
-  // 1 = down, 0 = released. Set from boot.setTouchMove().
-  touchMove: -1 | 0 | 1 = 0;
   private boss: Phaser.Physics.Arcade.Image | null = null;
   private bossTimer: number = BOSS.firstAtSec;
   private bossIndex = 0;
@@ -170,7 +166,7 @@ export class GameScene extends Phaser.Scene {
   private baseScaleX = 1;
   private baseScaleY = 1;
   private swayTween: Phaser.Tweens.Tween | null = null;
-  // ---------- Phase 3 state ----------
+  // ---------- Character and ult ----------
   private characterId: CharacterId = "astra";
   private muzzleX: number = PLAYER.muzzleX;
   private muzzleY: number = PLAYER.muzzleY;
@@ -181,7 +177,7 @@ export class GameScene extends Phaser.Scene {
   private ultReadyAnnounced = false;
   private aegisUntil = 0;
   private aegisRing!: Phaser.GameObjects.Arc;
-  // ---------- Phase 4 state ----------
+  // ---------- Daily challenge ----------
   private mode: RunMode = "classic";
   private dailyId: string | null = null;
   private dailyGoal: DailyGoal | null = null;
@@ -204,7 +200,7 @@ export class GameScene extends Phaser.Scene {
     const q = new URLSearchParams(window.location.search);
     this.noFx = q.get("fx") === "0";
     this.noBg = q.get("bg") === "0";
-    // Phase 6: live arena size. Desktop boots 1280x720, portrait
+    // live arena size. Desktop boots 1280x720, portrait
     // phones boot 720x1280 (see boot.ts). Every position below derives
     // from these two numbers, never from the GAME_WIDTH/GAME_HEIGHT
     // constants, so both orientations play the same game. Landscape
@@ -216,7 +212,7 @@ export class GameScene extends Phaser.Scene {
     this.playMaxY = this.arenaH - 56;
     this.spawnMinY = SPAWN.minY;
     this.spawnMaxY = this.arenaH - 52;
-    // Phase 4: ?day= pins the daily challenge (tests use it to compare
+    // ?day= pins the daily challenge (tests use it to compare
     // two dates; real play always uses today). The param is a raw date.
     const dayParam = q.get("day");
     this.dayOverride = dayParam && isDateStr(dayParam) ? `METEOR-${dayParam}` : null;
@@ -243,8 +239,8 @@ export class GameScene extends Phaser.Scene {
     this.baseScaleX = this.player.scaleX;
     this.baseScaleY = this.player.scaleY;
 
-    // Phase 2: engine glow behind Astra (flying feel) + shield ring.
-    // Phase 6: offsets and sizes scaled with the smaller sprite
+    // engine glow behind Astra (flying feel) + shield ring.
+    // offsets and sizes scaled with the smaller sprite
     // (96/124 = 0.774): glow -33/+17 -> -26/+13, scale 0.53 -> 0.41.
     this.engineGlow = this.add
       .image(PLAYER.x - 26, this.arenaH / 2 + 13, "glow")
@@ -259,7 +255,7 @@ export class GameScene extends Phaser.Scene {
       .setStrokeStyle(3, 0x45f3ff, 0.9)
       .setDepth(6)
       .setVisible(false);
-    // Phase 3: Aegis Shield ring (Zero's ult) — same shape, bigger, gold.
+    // Aegis Shield ring (Zero's ult), same shape, bigger, gold.
     this.aegisRing = this.add
       .circle(PLAYER.x, this.arenaH / 2, 65)
       .setStrokeStyle(4, 0x9fd8ff, 0.95)
@@ -314,7 +310,7 @@ export class GameScene extends Phaser.Scene {
       this.meteors,
       (p, m) => this.onPlayerHit(p as Phaser.Physics.Arcade.Image, m as Phaser.Physics.Arcade.Image),
     );
-    // Phase 2: bullets vs boss, player vs boss / enemy shots / power-ups.
+    // bullets vs boss, player vs boss / enemy shots / power-ups.
     this.physics.add.overlap(
       this.bullets,
       this.enemyBullets,
@@ -335,10 +331,10 @@ export class GameScene extends Phaser.Scene {
     this.cursors = this.input.keyboard!.createCursorKeys();
     this.keyW = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.W);
     this.keyS = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.S);
-    // Phase 6: A/D + Left/Right arrows move forward/back (see updatePlayer).
+    // A/D + Left/Right arrows move forward/back (see updatePlayer).
     this.keyA = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.A);
     this.keyD = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.D);
-    // Phase 3: Space fires the ultimate (guarded inside fireUltimate).
+    // Space fires the ultimate (guarded inside fireUltimate).
     this.input.keyboard!.on("keydown-SPACE", () => {
       this.fireUltimate();
     });
@@ -374,13 +370,13 @@ export class GameScene extends Phaser.Scene {
         destroyed: this.destroyed,
         meteors: this.meteors.getLength(),
         bullets: this.bullets.getLength(),
-        // Phase 5: total meteors spawned this run (for the spawn-rate test).
+        // total meteors spawned this run (for the spawn-rate test).
         spawned: this.nextMeteorId - 1,
-        // Phase 6: total power-ups dropped this run (for the rare-drops test).
+        // total power-ups dropped this run (for the rare-drops test).
         powerupsDropped: this.powerupDrops,
         playerY: this.player.y,
         playerX: this.player.x,
-        // Phase 3:
+        // Ultimate:
         character: this.characterId,
         ult: {
           charge: Math.floor(this.ultCharge),
@@ -390,7 +386,7 @@ export class GameScene extends Phaser.Scene {
           aegisMs: Math.max(0, this.aegisUntil - this.time.now),
         },
         audio: { muted: sfx.muted, played: sfx.played },
-        // Phase 4:
+        // Daily:
         mode: this.mode,
         daily: this.dailyGoal
           ? {
@@ -402,7 +398,7 @@ export class GameScene extends Phaser.Scene {
               done: this.dailyDone,
             }
           : null,
-        // Phase 2:
+        // Level and XP:
         level: this.level,
         xp: Math.floor(this.xp),
         xpNext: this.xpNext,
@@ -440,7 +436,7 @@ export class GameScene extends Phaser.Scene {
         const m = this.spawnMeteor(type, x ?? this.arenaW - 80, y);
         return m ? { ok: true, type, x: Math.round(m.x), y: Math.round(m.y) } : null;
       },
-      // Phase 5 debug hooks (plain data only, same as state()).
+      // Debug hooks (plain data only, same as state()).
       // bullets: live bullet positions, for the bullet-reach test.
       // meteors: live meteors with id/hp, for the hits-to-kill test.
       bullets: () =>
@@ -471,22 +467,22 @@ export class GameScene extends Phaser.Scene {
         this.hp = n;
       },
       start: (charId?: CharacterId) => this.startRun(charId),
-      // Phase 7 debug hook: resume the run after game over (same
+      // Debug hook: resume the run after game over (same
       // code path as the paid Continue button, minus the tx).
       resume: () => this.resumeRun(),
-      // Phase 7.2 debug hooks (same code paths as Esc / the pause
+      // Debug hooks (same code paths as Esc / the pause
       // button / the pause overlay).
       pause: () => this.pauseGame(),
       unpause: () => this.resumeGame(),
       abandon: () => this.abandonRun(),
-      // Phase 3 debug hooks (same code paths as real play):
+      // Debug hooks (same code paths as real play):
       fireUlt: () => this.fireUltimate(),
       setUltCharge: (n: number) => {
         this.ultCharge = Math.max(0, Math.min(100, n));
         this.pushHud();
         return { ok: true, charge: this.ultCharge };
       },
-      // Phase 2 debug hooks (same code paths as real play):
+      // Debug hooks (same code paths as real play):
       grantXp: (n: number) => {
         this.addXp(n);
         return { level: this.level, xp: Math.floor(this.xp), queue: this.levelUpQueue };
@@ -496,7 +492,7 @@ export class GameScene extends Phaser.Scene {
         this.applyUpgrade(id);
         return { level: this.level, weapons: [...this.stats.weapons] };
       },
-      // Phase 6 debug hook: apply an upgrade straight to the stats,
+      // Debug hook: apply an upgrade straight to the stats,
       // without a modal. applyUpgrade() above is the modal-card path
       // and no-ops outside a level-up, so a test that needs a typical
       // level-10 loadout uses this one instead.
@@ -523,7 +519,7 @@ export class GameScene extends Phaser.Scene {
         this.pushHud();
         return true;
       },
-      // Phase 4 debug hook: plain data only, same as state().
+      // Debug hook: plain data only, same as state().
       daily: () => ({
         mode: this.mode,
         dayId: this.dailyId,
@@ -553,13 +549,13 @@ export class GameScene extends Phaser.Scene {
       this.currentOptions = [];
       emitLevelUp(null);
       this.state = "playing";
-      // Phase 6: resume the physics world the modal paused.
+      // resume the physics world the modal paused.
       this.physics.world.resume();
     }
   }
 
   startRun(charId: CharacterId = "astra", mode: RunMode = "classic"): void {
-    // Phase 6: a fresh run always starts with live physics, even if
+    // a fresh run always starts with live physics, even if
     // a previous run ended while the level-up modal had it paused.
     this.physics.world.resume();
     this.bullets.clear(true, true);
@@ -570,7 +566,7 @@ export class GameScene extends Phaser.Scene {
       this.boss.destroy();
       this.boss = null;
     }
-    // Phase 3: swap in the picked character (art + base stats + muzzle).
+    // swap in the picked character (art + base stats + muzzle).
     const def = CHARACTERS[charId];
     this.characterId = charId;
     this.player.setTexture(def.texture);
@@ -584,7 +580,7 @@ export class GameScene extends Phaser.Scene {
     this.ultReadyAnnounced = false;
     this.aegisUntil = 0;
     this.aegisRing.setVisible(false);
-    // Phase 4: daily mode pins the day + goal + meteor pattern.
+    // daily mode pins the day + goal + meteor pattern.
     this.mode = mode;
     if (mode === "daily") {
       this.dailyId = this.dayOverride ?? dayIdFor(new Date());
@@ -606,7 +602,7 @@ export class GameScene extends Phaser.Scene {
     this.spawnTimer = 0.6;
     this.invulnUntil = 0;
     this.overEmitted = false;
-    // Phase 2 reset.
+    // Weapons and XP reset.
     this.stats = baseStats(charId);
     this.xp = 0;
     this.level = 1;
@@ -631,7 +627,7 @@ export class GameScene extends Phaser.Scene {
     this.pushHud();
   }
 
-  // ---------- Phase 7: continue after game over ----------
+  // ---------- continue after game over ----------
   /**
    * Resume the run that just ended, at the same level, with full HP.
    * Called from React only after a PayContinue tx (10 GNOT) lands on
@@ -666,7 +662,7 @@ export class GameScene extends Phaser.Scene {
     return true;
   }
 
-  // ---------- Phase 7.2: pause / quit ----------
+  // ---------- pause / quit ----------
   /**
    * Pause the run. Only from "playing": the level-up modal is already
    * a pause, and a dead run has nothing to freeze. Freezes the
@@ -808,7 +804,7 @@ export class GameScene extends Phaser.Scene {
     bctx.fill();
     b.refresh();
 
-    // Phase 2 weapon projectiles.
+    // Weapon projectiles.
     // Plasma beam: fat violet-cyan bolt (64x26).
     const pb = this.textures.createCanvas("plasma-bolt", 64, 26)!;
     const pctx = pb.getContext();
@@ -1034,10 +1030,10 @@ export class GameScene extends Phaser.Scene {
     this.updatePowerups(dt);
     this.updateBoss(dt);
     this.updateTrail(dt);
-    // Phase 4: daily goal check (cheap, runs once per frame).
+    // daily goal check (cheap, runs once per frame).
     this.checkDailyGoal();
 
-    // Phase 2: engine glow + shield ring follow Astra.
+    // engine glow + shield ring follow Astra.
     if (this.engineGlow.visible) {
       this.engineGlow.setPosition(this.player.x - 26, this.player.y + 13);
       const pulse = (0.6 + Math.sin(this.elapsed * 9) * 0.18) * 0.58;
@@ -1051,7 +1047,7 @@ export class GameScene extends Phaser.Scene {
       this.shieldRing.setVisible(false);
     }
 
-    // Phase 3: Aegis Shield ring follows the player while it lasts.
+    // Aegis Shield ring follows the player while it lasts.
     if (this.time.now < this.aegisUntil && this.player.visible) {
       this.aegisRing.setVisible(true);
       this.aegisRing.setPosition(this.player.x, this.player.y);
@@ -1085,16 +1081,13 @@ export class GameScene extends Phaser.Scene {
     let vy = 0;
     if (this.cursors.up.isDown || this.keyW.isDown) vy = -PLAYER.speed;
     else if (this.cursors.down.isDown || this.keyS.isDown) vy = PLAYER.speed;
-    // Phase 6: on-screen up/down buttons (portrait phones). They sit
-    // between keys and drag: a held button beats a stale drag target.
-    else if (this.touchMove !== 0) vy = this.touchMove * PLAYER.speed;
     else if (this.pointerTargetY !== null) {
       const diff = this.pointerTargetY - this.player.y;
       if (Math.abs(diff) > 6) vy = Phaser.Math.Clamp(diff * 8, -PLAYER.speed * 1.3, PLAYER.speed * 1.3);
     }
     this.player.y = Phaser.Math.Clamp(this.player.y + vy * dt, this.playMinY, this.playMaxY);
 
-    // Phase 6: forward/back movement. Left/Right arrows or A/D, plus
+    // forward/back movement. Left/Right arrows or A/D, plus
     // horizontal drag. Same speed as vertical. The clamp [120, 280]
     // keeps the player on the left side; bullets still fire right
     // from wherever she stands.
@@ -1114,7 +1107,7 @@ export class GameScene extends Phaser.Scene {
     this.player.setAngle(Phaser.Math.Clamp(vy * 0.03 + bob * 0.5, -18, 18));
   }
 
-  // ---------- Phase 2: weapons ----------
+  // ---------- weapons ----------
 
   private updateWeapon(dt: number): void {
     const rapid = this.time.now < this.rapidUntil ? 0.5 : 1;
@@ -1129,8 +1122,8 @@ export class GameScene extends Phaser.Scene {
       this.weaponTimers[id] = interval / 1000;
       this.fireWeapon(id);
     }
-    // Phase 3: Astra's Plasma Barrage — a stream of heavy bolts for 1.4s.
-    // Phase 6: one bolt every 0.09s (was 0.11), so ~15 bolts per ult.
+    // Astra's Plasma Barrage, a stream of heavy bolts for 1.4s.
+    // one bolt every 0.09s (was 0.11), so ~15 bolts per ult.
     if (this.time.now < this.ultBarrageUntil) {
       this.ultBarrageAcc += dt;
       if (this.ultBarrageAcc >= 0.09) {
@@ -1144,7 +1137,7 @@ export class GameScene extends Phaser.Scene {
     const def = WEAPONS[id];
     const mx = this.player.x + this.muzzleX;
     const my = this.player.y + this.muzzleY;
-    // Phase 3: the energy bullet uses the character's own size/speed.
+    // the energy bullet uses the character's own size/speed.
     const size = id === "energy" ? this.stats.energyBulletSize : def.size;
     const mk = (dy: number): Phaser.Physics.Arcade.Image => {
       const bullet = this.bullets.create(mx, my + dy, def.texture) as Phaser.Physics.Arcade.Image;
@@ -1184,7 +1177,7 @@ export class GameScene extends Phaser.Scene {
       this.tweens.add({ targets: flash, alpha: 0, scale: 0.2, duration: 70, onComplete: () => flash.destroy() });
     }
 
-    // Phase 6: the old recoil tween (x: PLAYER.x - 7, yoyo) is gone.
+    // the old recoil tween (x: PLAYER.x - 7, yoyo) is gone.
     // It fought the new X movement: every shot tweened the player
     // back toward x 143 no matter where she stood. Muzzle flash +
     // tilt already sell the shot; no position kick anymore.
@@ -1252,14 +1245,14 @@ export class GameScene extends Phaser.Scene {
     return best;
   }
 
-  // ---------- Phase 2: power-ups ----------
+  // ---------- power-ups ----------
 
   private updatePowerups(dt: number): void {
     for (const child of this.powerups.getChildren()) {
       const p = child as Phaser.Physics.Arcade.Image;
       const dx = this.player.x - p.x;
       const dy = this.player.y - p.y;
-      // Phase 6: dist 0 (power-up exactly on the player) made dx/dist
+      // dist 0 (power-up exactly on the player) made dx/dist
       // NaN and the body velocity NaN. Practically unreachable (the
       // overlap fires first), but a NaN body is a stuck object, so
       // guard it.
@@ -1306,7 +1299,7 @@ export class GameScene extends Phaser.Scene {
     this.pushHud();
   }
 
-  // ---------- Phase 2: XP / level-ups ----------
+  // ---------- XP / level-ups ----------
 
   private addXp(n: number): void {
     if (this.state !== "playing") return;
@@ -1323,7 +1316,7 @@ export class GameScene extends Phaser.Scene {
 
   private openLevelUp(): void {
     this.state = "levelup";
-    // Phase 6 freeze hardening: pause the physics world while the
+    // Freeze hardening: pause the physics world while the
     // modal is open. Before this, bullets/meteors kept flying and
     // killing behind the modal (score/destroyed crept up, boss orbs
     // could kill the player while he was picking a card, and the
@@ -1342,7 +1335,7 @@ export class GameScene extends Phaser.Scene {
     this.pushHud();
   }
 
-  // ---------- Phase 2: boss ----------
+  // ---------- boss ----------
 
   private spawnBoss(): Phaser.Physics.Arcade.Image | null {
     if (this.state !== "playing" || this.boss) return null;
@@ -1387,7 +1380,7 @@ export class GameScene extends Phaser.Scene {
     }
     const meta = b.getData("meta") as BossMeta;
     meta.t += dt;
-    // Phase 2 below half HP.
+    // Below half HP the boss switches to phase 2.
     if (meta.phase === 1 && meta.hp <= meta.maxHp * BOSS.phase2Below) {
       meta.phase = 2;
       if (!meta.enragedShown) {
@@ -1398,7 +1391,7 @@ export class GameScene extends Phaser.Scene {
         }
       }
     }
-    // Hover: drift in, then sine patrol. Phase 2 is faster + wider.
+    // Hover: drift in, then sine patrol. Boss phase 2 is faster and wider.
     if (b.x > this.arenaW - 280) {
       b.setVelocityX(-45);
     } else {
@@ -1407,7 +1400,7 @@ export class GameScene extends Phaser.Scene {
       const freq = meta.phase === 1 ? 0.8 : 1.6;
       b.y = this.arenaH / 2 + Math.sin(meta.t * freq) * amp;
     }
-    // Phase 1: spawn small meteors from the boss.
+    // Boss phase 1: spawns small meteors.
     if (meta.phase === 1) {
       meta.spawnTimer -= dt;
       if (meta.spawnTimer <= 0) {
@@ -1418,7 +1411,7 @@ export class GameScene extends Phaser.Scene {
         }
       }
     } else {
-      // Phase 2: shoot enemy orbs at the player.
+      // Boss phase 2: shoots enemy orbs at the player.
       meta.shotTimer -= dt;
       if (meta.shotTimer <= 0) {
         meta.shotTimer = BOSS.shotIntervalMs / 1000;
@@ -1447,7 +1440,7 @@ export class GameScene extends Phaser.Scene {
     if (meta.hp <= 0) {
       this.killBoss();
     } else {
-      // Phase 3 polish: the rock flashes white when it takes a hit.
+      // the rock flashes white when it takes a hit.
       this.boss.setTintFill(0xffffff);
       this.time.delayedCall(60, () => {
         if (this.boss?.active) this.boss.clearTint();
@@ -1474,13 +1467,13 @@ export class GameScene extends Phaser.Scene {
     this.boss = null;
     this.score += BOSS.scoreReward;
     this.destroyed += 1;
-    // Phase 6: drop the boss rewards BEFORE addXp. addXp can open a
+    // drop the boss rewards BEFORE addXp. addXp can open a
     // level-up modal, and spawnPowerup refuses to spawn while a modal
     // is open, so the old order silently ate the shield + repair
     // whenever the boss kill leveled the player up.
     this.spawnPowerup("shield", Phaser.Math.Clamp(bx - 40, 200, this.arenaW - 100), Phaser.Math.Clamp(by - 60, 80, this.arenaH - 80));
     this.spawnPowerup("hp", Phaser.Math.Clamp(bx + 40, 200, this.arenaW - 100), Phaser.Math.Clamp(by + 60, 80, this.arenaH - 80));
-    // Phase 3: killing the big rock charges the ult a lot. Before
+    // killing the big rock charges the ult a lot. Before
     // addXp, same reason as the drops: addXp can open the modal and
     // addUltCharge refuses to run while a modal is open.
     this.addUltCharge(20);
@@ -1491,7 +1484,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private onBossTouch(): void {
-    // Phase 6: no boss damage while a modal is open (physics is
+    // no boss damage while a modal is open (physics is
     // paused then anyway; this is defense in depth).
     if (this.state !== "playing") return;
     if (this.time.now < this.invulnUntil) return;
@@ -1499,7 +1492,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private onEnemyShotHit(orb: Phaser.Physics.Arcade.Image): void {
-    // Phase 6: no orb damage while a modal is open (see onBossTouch).
+    // no orb damage while a modal is open (see onBossTouch).
     if (this.state !== "playing") return;
     if (!orb.active || this.time.now < this.invulnUntil) return;
     orb.destroy();
@@ -1508,8 +1501,8 @@ export class GameScene extends Phaser.Scene {
 
   /** Shared damage path: shield absorbs first, else HP + invulnerability. */
   private hurtPlayer(dmg: number): void {
-    // Phase 3: Aegis Shield blocks everything while it lasts.
-    // Phase 6: say so out loud. Before this the hit was swallowed
+    // Aegis Shield blocks everything while it lasts.
+    // say so out loud. Before this the hit was swallowed
     // silently, so Zero's ult felt like nothing even while it worked.
     if (this.time.now < this.aegisUntil) {
       if (!this.noFx) {
@@ -1549,7 +1542,7 @@ export class GameScene extends Phaser.Scene {
       this.spawnTimer = 0.25;
       return;
     }
-    // Phase 5: spawn interval scales with LEVEL, not time. Level 1 is
+    // spawn interval scales with LEVEL, not time. Level 1 is
     // exactly as before; each level multiplies the interval by 0.9.
     // While a boss is up, the regular meteor rain thins out.
     const bossFactor = this.boss ? 1.8 : 1;
@@ -1571,16 +1564,16 @@ export class GameScene extends Phaser.Scene {
     const mx = x ?? this.arenaW + 70;
     const my = y ?? Math.floor(this.rand() * (this.spawnMaxY - this.spawnMinY + 1)) + this.spawnMinY;
     const m = this.meteors.create(mx, my, `meteor-${type}`) as Phaser.Physics.Arcade.Image;
-    // Phase 6: meteors fly faster at higher levels (x1.16 at L5,
+    // meteors fly faster at higher levels (x1.16 at L5,
     // x1.36 at L10, capped x1.5). Level 1 is exactly as before.
     const speedFactor = speedFactorForLevel(this.level);
     const speed = Math.round((Math.floor(this.rand() * (cfg.speedMax - cfg.speedMin + 1)) + cfg.speedMin) * speedFactor);
     m.setVelocityX(-speed);
     m.setAngularVelocity(Math.floor(this.rand() * 181) - 90);
     m.setDepth(3);
-    // Phase 3 polish: rocks are not all the same size.
+    // rocks are not all the same size.
     m.setScale(0.94 + this.rand() * 0.12);
-    // Phase 5: meteor HP scales with the run's level (level 1 unchanged).
+    // meteor HP scales with the run's level (level 1 unchanged).
     const hp = hpForLevel(type, this.level);
     m.setData("meta", {
       id: this.nextMeteorId++,
@@ -1709,7 +1702,7 @@ export class GameScene extends Phaser.Scene {
   ): void {
     if (!meteor.active) return;
     const meta = meteor.getData("meta") as MeteorData | undefined;
-    // Phase 6 fix: a meteor already dying (destroyMeteor in progress
+    // a meteor already dying (destroyMeteor in progress
     // up the stack) takes no more damage and never dies twice.
     if (!meta || meta.dying) return;
     meta.hp -= dmg;
@@ -1769,7 +1762,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private destroyMeteor(m: Phaser.Physics.Arcade.Image, byPlayer: boolean): void {
-    // Phase 6 fix: each meteor dies exactly once. A meteor already
+    // each meteor dies exactly once. A meteor already
     // being destroyed (its plasma loop is still running up the stack)
     // is skipped here, so a splash can never re-kill it and the
     // destroy -> splash -> destroy mutual recursion is gone.
@@ -1795,9 +1788,9 @@ export class GameScene extends Phaser.Scene {
       this.score += meta.score;
       this.destroyed += 1;
       if (!this.noFx) this.floatText(m.x, m.y - meta.radius - 8, `+${meta.score}`, "#ffd166", 18);
-      // Phase 2: XP, plasma-explosion splash, power-up drops.
+      // XP, plasma-explosion splash, power-up drops.
       this.addXp(XP[meta.type]);
-      // Phase 3: smashing meteors charges the ult.
+      // smashing meteors charges the ult.
       this.addUltCharge(meta.type === "small" ? 4 : meta.type === "heavy" ? 8 : 10);
       sfx.play("break");
       if (this.stats.plasmaExplosion > 0) {
@@ -1832,7 +1825,7 @@ export class GameScene extends Phaser.Scene {
 
   private die(): void {
     this.state = "over";
-    // Phase 6: if the player died while a level-up modal was open,
+    // if the player died while a level-up modal was open,
     // dismiss it at once. Before this the modal stayed up for the
     // 900ms game-over delay, its cards were dead clicks (state was
     // already "over"), and the run looked frozen.
@@ -1883,7 +1876,7 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  // ---------- Phase 3: ultimates ----------
+  // ---------- ultimates ----------
 
   /** Charge the ult as meteors go down. Full at 100. */
   private addUltCharge(n: number): void {
@@ -1911,10 +1904,10 @@ export class GameScene extends Phaser.Scene {
       this.ultBarrageUntil = now + 1400;
       this.ultBarrageAcc = 0;
       if (!this.noFx) {
-        // Phase 4 fix: white text, was cyan on a dark sky and hard to read.
+        // white text, was cyan on a dark sky and hard to read.
         this.floatText(this.player.x + 60, this.player.y - 70, "Plasma Barrage!", "#ffffff", 26);
         this.cameras.main.flash(120, 69, 243, 255);
-        // Phase 6: a kick so the ult reads the moment it fires.
+        // a kick so the ult reads the moment it fires.
         this.cameras.main.shake(200, 0.008);
       }
     } else if (this.characterId === "raven") {
@@ -1931,7 +1924,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** Raven's ult: one big blast that hits everything on screen.
-   * Phase 6: 150 -> 250 damage to all meteors, 200 -> 300 to the
+   * 150 -> 250 damage to all meteors, 200 -> 300 to the
    * boss. The old 150 exactly tied a level 10 heavy (150 HP) and
    * left level 11+ heavies (158 HP) alive with a sliver, which is
    * why the ult felt like nothing at high level. 250 one-shots
@@ -1945,7 +1938,7 @@ export class GameScene extends Phaser.Scene {
       this.tweens.add({ targets: ring, scale: 60, alpha: 0, duration: 650, onComplete: () => ring.destroy() });
       this.cameras.main.flash(180, 255, 120, 120);
       this.cameras.main.shake(220, 0.012);
-      // Phase 4 fix: white text, was red on a dark sky and hard to read.
+      // white text, was red on a dark sky and hard to read.
       this.floatText(cx, 200, "Meteor Breaker!", "#ffffff", 30);
     }
     for (const child of [...this.meteors.getChildren()]) {
@@ -1963,12 +1956,12 @@ export class GameScene extends Phaser.Scene {
     ) as Phaser.Physics.Arcade.Image;
     b.setDisplaySize(56, 18);
     b.setDepth(4);
-    // Phase 6: bolts are kind "plasma" so they PIERCE (WEAPONS.plasma
+    // bolts are kind "plasma" so they PIERCE (WEAPONS.plasma
     // has pierce: true, one hit per meteor per bolt via the hits set).
     // Before this they were kind "energy": each bolt died on the first
     // meteor it touched, so the whole 1.4s barrage only ever landed
     // ~12 single hits in a narrow band and felt like nothing against
-    // the tougher Phase 6 meteor HP. Damage 30 -> 40 as well.
+    // the tougher meteor HP. Damage 30 -> 40 as well.
     b.setData("kind", "plasma");
     b.setData("damage", 40);
     b.setData("hits", new Set<string | number>());
@@ -1977,7 +1970,7 @@ export class GameScene extends Phaser.Scene {
     (b.body as Phaser.Physics.Arcade.Body).setCircle(9, 23, 0);
   }
 
-  // ---------- Phase 4: daily challenge ----------
+  // ---------- daily challenge ----------
 
   /**
    * One random source for spawn decisions. Classic runs use Math.random

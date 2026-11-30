@@ -1,4 +1,4 @@
-// METEOR RUSH leaderboard realm v2 (Onyx testnet).
+/* Leaderboard realm v2 (Onyx testnet). */
 // CODE + TESTS + ESTIMATE ONLY. NOT DEPLOYED. Live realm is v1
 // (.../meteor); this would deploy as .../meteor2 and the frontend
 // would switch REALM_PKGPATH to it and drop the player argument.
@@ -11,7 +11,7 @@
 // replay commitment or a server check, out of scope here.
 // Package path is set at deploy time (gno.land/r/<deploy-address>/meteor2).
 //
-// Phase 7 adds two paid features, same caller + payment pattern as
+// Two paid features, same caller + payment pattern as
 // Arena Fantasy (live, proven): BuyCharacter (Raven 50 GNOT, Zero
 // 100 GNOT, Astra free) and PayContinue (10 GNOT buys one continue
 // credit, spent by resuming a lost run at the same level). Payments
@@ -34,7 +34,7 @@ import (
 const (
 	maxBoard = 10
 	maxScore = 1000000
-	// Phase 7 prices, in ugnot (1 GNOT = 1,000,000 ugnot).
+	// Prices, in ugnot (1 GNOT = 1,000,000 ugnot).
 	priceRaven    = 50_000_000 // 50 GNOT
 	priceZero     = 100_000_000 // 100 GNOT
 	continuePrice = 10_000_000 // 10 GNOT per continue
@@ -51,11 +51,11 @@ type scoreEntry struct {
 var (
 	top   []scoreEntry
 	daily map[string][]scoreEntry
-	// Phase 7: paid characters. owned[address][character] is true
+	// paid characters. owned[address][character] is true
 	// once that address bought the character. Astra is free and is
 	// never stored here; Owns() answers true for astra always.
 	owned map[string]map[string]bool
-	// Phase 7: continue credits. continues[address] counts paid
+	// continue credits. continues[address] counts paid
 	// continues not yet spent. The app resumes the run right after
 	// the PayContinue tx lands; the count is the audit trail (and
 	// lets a refresh offer the credit again instead of losing it).

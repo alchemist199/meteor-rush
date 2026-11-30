@@ -1,16 +1,12 @@
-// METEOR RUSH — Gno.land wiring (Phase 4 code, Phase 5 live, Phase 7
-// realm v2 deployed).
-//
-// The realm is DEPLOYED on Onyx testnet:
+// Gno.land wiring: leaderboard reads, score submits, character buys,
+// continues. The realm is live on the Onyx testnet:
 //   gno.land/r/g16hucg22xp3nvd95sr7qawwfs5hujwpelcx033j/meteor2
 //   deploy tx z3/Xd6w6Slh6O0UEjVLUP8o1PwzRWtpUazBZn8afuC8=, height 1520133
-//   true deploy cost ~2.21 GNOT (gas fee 0.05 + storage ~2.16).
-//   v2 proof (2026-11-30, tests/live-submit-v2.mjs): SubmitScore tx
-//   4pKfiABk7BhSMyTjgjw0nToQB/aYvR9+6tkAYEy6FiQ= (score 1234 on the
-//   board), BuyCharacter raven tx joF/JYBAYkZfBFqj1+o1I8tb3PnB7WTDx/
-//   qLw4h9zHc= (owns/raven = yes), PayContinue tx
-//   l3IqttGyfKmGsm2tooy7LafS1Hg5HzBWtpoz2jDKRqg= (continues = 1).
-//   Test wallet g1zy5xqplgzck3z0grrkf5xsnhz4y982g5wwvc0r, key deleted.
+//   deploy cost ~2.21 GNOT (gas fee 0.05 + storage ~2.16).
+//   Score submits, character buys and continues were all proven live on
+//   2026-11-30 with a disposable wallet (score 1234, Raven buy,
+//   continue). Test wallet g1zy5xqplgzck3z0grrkf5xsnhz4y982g5wwvc0r,
+//   key deleted.
 //
 // Reads (Render) need no wallet: the menu board comes from the chain
 // when the RPC answers, and falls back to the local board honestly
@@ -54,11 +50,11 @@ export const TX_FEE_UGNOT = 50_000;
 // Wallet needs at least this much before a submit is attempted, so a
 // 0.5 GNOT wallet never passes the check and then fails the tx.
 export const MIN_SUBMIT_UGNOT = 600_000;
-// Phase 7: a continue costs exactly 10 GNOT sent + the 0.05 GNOT tx
+// a continue costs exactly 10 GNOT sent + the 0.05 GNOT tx
 // fee, so the wallet needs 10.1 GNOT before the button even tries.
 export const CONTINUE_PRICE_UGNOT = 10_000_000;
 export const MIN_CONTINUE_UGNOT = 10_100_000;
-// Phase 7: character prices, in ugnot. Astra is free.
+// character prices, in ugnot. Astra is free.
 export const CHARACTER_PRICES_UGNOT: Record<string, number> = {
   astra: 0,
   raven: 50_000_000,
@@ -234,7 +230,7 @@ export interface SendResult {
 
 /** One realm tx. Endpoint and fee are passed explicitly at the call.
  *  pkgPath defaults to the submit realm (v2). `funds` is the exact
- *  amount sent with the MsgCall (Phase 7 paid calls: BuyCharacter /
+ *  amount sent with the MsgCall (paid calls: BuyCharacter /
  *  PayContinue); undefined sends nothing. */
 export async function sendRealmTx(
   wallet: any,
@@ -352,14 +348,14 @@ export async function queryRealmRender(path: string): Promise<string | null> {
   }
 }
 
-/** Phase 7: does this address own a character? Astra is always yes. */
+/** does this address own a character? Astra is always yes. */
 export async function fetchOwns(addr: string, character: string): Promise<boolean | null> {
   const text = await queryRealmRender(`owns/${addr}/${character}`);
   if (text === null) return null;
   return text.trim() === "yes";
 }
 
-/** Phase 7: how many paid continue credits does this address hold? */
+/** how many paid continue credits does this address hold? */
 export async function fetchContinueCredits(addr: string): Promise<number | null> {
   const text = await queryRealmRender(`continues/${addr}`);
   if (text === null) return null;
@@ -367,7 +363,7 @@ export async function fetchContinueCredits(addr: string): Promise<number | null>
   return Number.isFinite(n) ? n : null;
 }
 
-/** Phase 7: buy Raven (50 GNOT) or Zero (100 GNOT). Sends the exact
+/** buy Raven (50 GNOT) or Zero (100 GNOT). Sends the exact
  *  price with the call; the realm rejects any other amount. */
 export async function buyCharacterToChain(
   wallet: any,
@@ -378,7 +374,7 @@ export async function buyCharacterToChain(
   return sendRealmTx(wallet, "BuyCharacter", [character], SUBMIT_REALM_PKGPATH, new Map([["ugnot", price]]));
 }
 
-/** Phase 7: buy one continue credit (exactly 10 GNOT sent). */
+/** buy one continue credit (exactly 10 GNOT sent). */
 export async function payContinueToChain(wallet: any): Promise<SendResult> {
   return sendRealmTx(wallet, "PayContinue", [], SUBMIT_REALM_PKGPATH, new Map([["ugnot", CONTINUE_PRICE_UGNOT]]));
 }

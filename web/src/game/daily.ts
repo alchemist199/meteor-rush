@@ -1,4 +1,4 @@
-// METEOR RUSH — daily challenge (Phase 4).
+// Daily challenge.
 // One fixed challenge per calendar day, the SAME for every player.
 // The day id seeds everything: same date = same goal + same meteor
 // pattern, different date = different challenge. Pure functions, no

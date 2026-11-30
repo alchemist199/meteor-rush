@@ -1,15 +1,15 @@
-// Meteor Rush Phase 4 pure-logic checks (no browser).
+// Daily challenge + leaderboard pure-logic checks (no browser).
 // Bundles src/game/daily.ts + src/game/leaderboard.ts with esbuild and
 // asserts on the pure functions: daily determinism (same day = same
 // goal + same random stream, different day = different), leaderboard
-// cap/order/separation. Run: node tests/phase4-units.mjs
+// cap/order/separation. Run: node tests/daily-units.mjs
 import { execSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 
 const results = [];
 const check = (name, ok, extra = "") => {
   results.push({ name, ok });
-  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? " — " + extra : ""}`);
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? ", " + extra : ""}`);
 };
 
 // localStorage stub for the leaderboard module.

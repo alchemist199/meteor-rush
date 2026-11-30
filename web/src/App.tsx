@@ -125,7 +125,7 @@ function ImportForm({
 export default function App() {
   const hostRef = useRef<HTMLDivElement>(null);
   const [screen, setScreen] = useState<Screen>("menu");
-  // Phase 7.2: pause overlay (Esc on desktop, the ⏸ button in the
+  // pause overlay (Esc on desktop, the ⏸ button in the
   // HUD on every platform, including the Telegram Mini App).
   const [paused, setPaused] = useState(false);
   const [hud, setHud] = useState<HudState>({
@@ -139,19 +139,19 @@ export default function App() {
   const [over, setOver] = useState<GameOverStats | null>(null);
   const [levelUp, setLevelUp] = useState<LevelUpOption[] | null>(null);
   const [best, setBest] = useState<number>(() => Number(localStorage.getItem(BEST_KEY) ?? 0) || 0);
-  // Phase 3: picked character, saved between visits.
+  // picked character, saved between visits.
   const [charId, setCharId] = useState<CharacterId>(() => {
     const saved = localStorage.getItem("meteor-rush-char");
     return isCharacterId(saved) ? saved : "astra";
   });
   const [muted, setMuted] = useState<boolean>(() => isMuted());
-  // Phase 4: daily challenge + local leaderboard.
+  // daily challenge + local leaderboard.
   const [dailyGoal] = useState(() => todayGoal());
   const [dailyBest, setDailyBest] = useState<number>(() => bestDailyScore(todayGoal().dayId));
   const [classicBoard, setClassicBoard] = useState<BoardEntry[]>(() => loadBoard("classic"));
   const [overBoard, setOverBoard] = useState<BoardEntry[]>([]);
   const [overRank, setOverRank] = useState<number>(-1);
-  // Phase 5: on-chain board (live realm) + wallet + signed submit.
+  // on-chain board (live realm) + wallet + signed submit.
   const [chainBoard, setChainBoard] = useState<BoardEntry[] | null>(null);
   const [chainError, setChainError] = useState<string>("");
   const [walletAddr, setWalletAddr] = useState<string | null>(null);
@@ -165,7 +165,7 @@ export default function App() {
   const [saveError, setSaveError] = useState<string>("");
   const [saveNeedsFaucet, setSaveNeedsFaucet] = useState(false);
   const [overEntry, setOverEntry] = useState<BoardEntry | null>(null);
-  // Phase 5 login: one wallet system (in-app 12 words, Adena, or
+  // Login: one wallet system (in-app 12 words, Adena, or
   // Telegram auto-login). walletObj is the in-app signer, null for Adena.
   const [walletKind, setWalletKind] = useState<WalletKind>(() => loadWalletKind());
   const [walletObj, setWalletObj] = useState<any>(null);
@@ -182,7 +182,7 @@ export default function App() {
   const [importError, setImportError] = useState("");
   const [importBusy, setImportBusy] = useState(false);
   const [copiedAddr, setCopiedAddr] = useState(false);
-  // Phase 6: portrait layout (Telegram Mini App + phones). Tracks
+  // portrait layout (Telegram Mini App + phones). Tracks
   // orientation so the hint text and touch controls match the screen.
   const [isPortrait, setIsPortrait] = useState(
     () => typeof window !== "undefined" && window.matchMedia("(orientation: portrait)").matches,
@@ -193,7 +193,7 @@ export default function App() {
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
-  // Phase 7.1: the ▲▼ buttons are gone everywhere (drag is the only
+  // the ▲▼ buttons are gone everywhere (drag is the only
   // move control on touch screens), the EVENT banner, paid
   // characters, Continue, and the mid-run save button.
   const [eventOpen, setEventOpen] = useState(false);
@@ -210,7 +210,7 @@ export default function App() {
   const bootedRef = useRef(false);
   const adenaListenerOn = useRef(false);
 
-  // Phase 7: ownership comes from the realm (owns/<addr>/<char>).
+  // ownership comes from the realm (owns/<addr>/<char>).
   // Astra is free and always owned. A failed read leaves the paid
   // characters locked; buying one you already own just errors
   // "already owned" from the realm, so nothing is ever double-paid.
@@ -356,7 +356,7 @@ export default function App() {
     const offOver = onGameOver((s) => {
       setOver(s);
       setBest(s.best);
-      // Phase 4: save the run to the right local board.
+      // save the run to the right local board.
       const entry = localEntry(s.score, s.character, s.level, s.destroyed, s.timeSec, s.dayId);
       setOverEntry(entry);
       setSaveState("idle");
@@ -389,7 +389,7 @@ export default function App() {
     });
     const offLevelUp = onLevelUp((opts) => {
       setLevelUp(opts);
-      // Phase 7.2: a fresh level-up modal is a fresh chance to save.
+      // a fresh level-up modal is a fresh chance to save.
       // Before this the mid-run save state stuck at "done" after the
       // first save in a run, so the button never came back at later
       // levels and a low early score could not be replaced by the
@@ -425,7 +425,7 @@ export default function App() {
   };
 
   const selectChar = (id: CharacterId) => {
-    // Phase 7: a paid character that is not owned cannot be picked.
+    // a paid character that is not owned cannot be picked.
     // The Buy button on its card is the way in.
     if (!ownedChars.includes(id)) return;
     setCharId(id);
@@ -447,7 +447,7 @@ export default function App() {
     chooseUpgrade(id);
   };
 
-  // Phase 5 login: make a fresh wallet (12 words to save, stored only
+  // Login: make a fresh wallet (12 words to save, stored only
   // after the user confirms they saved them).
   const onMakeWallet = async () => {
     if (authBusy) return;
@@ -564,11 +564,11 @@ export default function App() {
     } catch { /* clipboard unavailable */ }
   };
 
-  // Phase 5: sign the run's score onto the Gno leaderboard. One wallet
+  // sign the run's score onto the Gno leaderboard. One wallet
   // system: Adena mode signs through the extension (Adena sets the fee
   // itself, shown in its approval popup), the in-app wallet signs
   // locally with the flat 0.05 GNOT fee. Shared by the game-over
-  // button and the Phase 7 mid-run save button in the level-up modal.
+  // button and the mid-run save button in the level-up modal.
   const doSave = async (entry: BoardEntry): Promise<{ ok: boolean; hash: string; error: string; needsFaucet: boolean }> => {
     if (!walletAddr) return { ok: false, hash: "", error: "Log in first.", needsFaucet: false };
     try {
@@ -613,7 +613,7 @@ export default function App() {
     }
   };
 
-  // Phase 7: save the run's score mid-run, from the level-up modal.
+  // save the run's score mid-run, from the level-up modal.
   // Same tx as the game-over save, just the score so far (classic
   // board: a mid-run daily save would be overwritten by the final
   // one anyway).
@@ -641,7 +641,7 @@ export default function App() {
     }
   };
 
-  // Phase 7: buy Raven (50 GNOT) or Zero (100 GNOT). The exact price
+  // buy Raven (50 GNOT) or Zero (100 GNOT). The exact price
   // goes with the call; the realm rejects any other amount, so a
   // wrong price can never land. Astra is free and never reaches here.
   const onBuyCharacter = async (id: CharacterId) => {
@@ -676,7 +676,7 @@ export default function App() {
     setBuyBusy(null);
   };
 
-  // Phase 7: Continue for 10 GNOT. The tx buys one continue credit
+  // Continue for 10 GNOT. The tx buys one continue credit
   // on chain; only when it lands does the run resume at the same
   // level with full HP. A rejected or failed tx leaves the game-over
   // screen exactly as it was, nothing is charged.
@@ -730,7 +730,7 @@ export default function App() {
     void refreshChainBoard();
   };
 
-  // Phase 7.2: pause / resume / quit. Quit ends the run and the
+  // pause / resume / quit. Quit ends the run and the
   // score is lost (abandonRun skips the game-over flow on purpose,
   // so nothing is saved anywhere).
   const onPause = () => {
@@ -747,7 +747,7 @@ export default function App() {
     goMenu();
   };
 
-  // Phase 7.2: Esc toggles pause on desktop. Ignored while the
+  // Esc toggles pause on desktop. Ignored while the
   // level-up modal is open (that modal is already a pause).
   useEffect(() => {
     if (screen !== "playing") return;
@@ -910,7 +910,7 @@ export default function App() {
               <h1>METEOR<br /><span>RUSH</span></h1>
               <p className="tagline">Meteors everywhere. Just don't get hit.</p>
               {tgUser && (
-                <p className="tg-hello">Hi, {tgUser.firstName}{tgUser.username ? ` (@${tgUser.username})` : ""}{authBusy ? " — setting up your wallet…" : ""}</p>
+                <p className="tg-hello">Hi, {tgUser.firstName}{tgUser.username ? ` (@${tgUser.username})` : ""}{authBusy ? ", setting up your wallet…" : ""}</p>
               )}
               <button className="btn-primary login-btn" disabled={authBusy} onClick={onMakeWallet}>
                 {authBusy ? "Making your wallet…" : "Create my wallet"}

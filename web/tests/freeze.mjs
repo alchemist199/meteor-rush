@@ -1,10 +1,10 @@
-// Meteor Rush Phase 6 verification (fix round).
+// Freeze fix + balance checks.
 // Part A (node): the new balance numbers (size, HP, drops, XP, X clamp).
-// Part B (browser): the Legendary freeze repro (50+ forced level-ups,
+// Part B (browser): the Legendary freeze scenario (50+ forced level-ups,
 // every upgrade incl. all Legendary, cluster invariant), X movement,
 // rare drops + slower XP (one long bot run), the L10 struggle check,
 // and all three ults measured live.
-// Run: node tests/phase6-verify.mjs   (vite preview on :4176 first)
+// Run: node tests/freeze.mjs   (vite preview on :4176 first)
 import { execSync } from "node:child_process";
 import { chromium } from "playwright";
 import { ensureLoggedIn } from "./helpers.mjs";
@@ -12,7 +12,7 @@ import { ensureLoggedIn } from "./helpers.mjs";
 const results = [];
 const check = (name, ok, extra = "") => {
   results.push({ name, ok });
-  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? " — " + extra : ""}`);
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${extra ? ", " + extra : ""}`);
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -73,7 +73,7 @@ async function drainModals() {
     const st = await state();
     if (st?.state !== "levelup") return;
     const opts = await modalOptions();
-    if (!opts.length) { console.log("  EMPTY MODAL — no cards!"); return; }
+    if (!opts.length) { console.log("  EMPTY MODAL, no cards!"); return; }
     modalCount += 1;
     if (!legendaryShot && opts.some((o) => o.rarity === "LEGENDARY")) {
       await page.screenshot({ path: "tests/shot6-freeze-legendary.png" });
@@ -171,7 +171,7 @@ await page.mouse.up();
 s = await state();
 check("move: horizontal drag moves the player right", s.playerX > xBeforeDrag + 30, `${xBeforeDrag} -> ${s.playerX}`);
 
-// --- B4: long bot run — rare drops + slower XP (up to 240s) ---
+// --- B4: long bot run, rare drops + slower XP (up to 240s) ---
 await page.evaluate(() => window.__MR__.start("astra"));
 await sleep(800);
 await page.evaluate(() => window.__MR__.setHp(9999));
