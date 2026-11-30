@@ -78,6 +78,20 @@ export function fireUltimate(): boolean {
   return getScene()?.fireUltimate() ?? false;
 }
 
+// Phase 7.2: pause / resume / quit the run (Esc, the pause button,
+// the pause overlay). Quit deliberately loses the score.
+export function pauseGame(): boolean {
+  return getScene()?.pauseGame() ?? false;
+}
+
+export function resumeGame(): boolean {
+  return getScene()?.resumeGame() ?? false;
+}
+
+export function abandonRun(): void {
+  getScene()?.abandonRun();
+}
+
 // Phase 6: on-screen up/down buttons (portrait phones). -1 = up,
 // 1 = down, 0 = released. The scene reads it in updatePlayer.
 export function setTouchMove(dir: -1 | 0 | 1): void {

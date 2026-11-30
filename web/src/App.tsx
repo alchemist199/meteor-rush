@@ -55,7 +55,7 @@ import {
   type PendingWallet,
   type WalletKind,
 } from "./lib/wallet";
-import { chooseUpgrade, createGame, destroyGame, fireUltimate, isMuted, resumeRun, startRun, toggleMute } from "./game/boot";
+import { abandonRun, chooseUpgrade, createGame, destroyGame, fireUltimate, isMuted, pauseGame, resumeGame, resumeRun, startRun, toggleMute } from "./game/boot";
 
 type Screen = "menu" | "playing" | "over";
 
@@ -125,6 +125,9 @@ function ImportForm({
 export default function App() {
   const hostRef = useRef<HTMLDivElement>(null);
   const [screen, setScreen] = useState<Screen>("menu");
+  // Phase 7.2: pause overlay (Esc on desktop, the ⏸ button in the
+  // HUD on every platform, including the Telegram Mini App).
+  const [paused, setPaused] = useState(false);
   const [hud, setHud] = useState<HudState>({
     hp: 100, maxHp: 100, score: 0, timeSec: 0, destroyed: 0,
     level: 1, xp: 0, xpNext: 40, shieldCharges: 0, rapidActive: false, boss: null,
@@ -397,6 +400,7 @@ export default function App() {
     e?.currentTarget.blur();
     setOver(null);
     setLevelUp(null);
+    setPaused(false);
     setMidSaveState("idle");
     setMidSaveHash("");
     setMidSaveError("");
@@ -712,6 +716,37 @@ export default function App() {
     void refreshChainBoard();
   };
 
+  // Phase 7.2: pause / resume / quit. Quit ends the run and the
+  // score is lost (abandonRun skips the game-over flow on purpose,
+  // so nothing is saved anywhere).
+  const onPause = () => {
+    if (screen !== "playing" || levelUp) return;
+    if (pauseGame()) setPaused(true);
+  };
+  const onResume = () => {
+    if (resumeGame()) setPaused(false);
+  };
+  const onQuitRun = () => {
+    abandonRun();
+    setPaused(false);
+    setLevelUp(null);
+    goMenu();
+  };
+
+  // Phase 7.2: Esc toggles pause on desktop. Ignored while the
+  // level-up modal is open (that modal is already a pause).
+  useEffect(() => {
+    if (screen !== "playing") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (levelUp) return;
+      if (paused) onResume();
+      else onPause();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [screen, paused, levelUp]);
+
   const hpPct = Math.max(0, Math.round((hud.hp / hud.maxHp) * 100));
   const hpClass = hpPct > 50 ? "hp-high" : hpPct > 25 ? "hp-mid" : "hp-low";
   const xpPct = Math.max(0, Math.min(100, Math.round((hud.xp / hud.xpNext) * 100)));
@@ -772,6 +807,7 @@ export default function App() {
             <div className="hud-right">
               <div className="hud-stat"><span>TIME</span><b>{fmtTime(hud.timeSec)}</b></div>
               <div className="hud-stat"><span>SMASHED</span><b>{hud.destroyed}</b></div>
+              <button className="mute-btn" onClick={onPause} aria-label="Pause game" title="Pause (Esc)">⏸</button>
               <button className="mute-btn" onClick={onToggleMute}>{muted ? "Muted" : "Sound on"}</button>
             </div>
           </div>
@@ -828,11 +864,28 @@ export default function App() {
           </div>
         )}
 
+        {screen === "playing" && paused && (
+          <div className="overlay pause">
+            <div className="pause-panel">
+              <div className="eyebrow">Paused</div>
+              <h2>Take a breather</h2>
+              <p className="pause-score">
+                Score {hud.score.toLocaleString()} · {fmtTime(hud.timeSec)} · Level {hud.level}
+              </p>
+              <div className="pause-actions">
+                <button className="btn-primary" onClick={onResume}>Resume</button>
+                <button className="btn-ghost" onClick={onQuitRun}>Quit run</button>
+              </div>
+              <p className="pause-note">Quitting ends the run and the score is lost. Nothing is saved.</p>
+            </div>
+          </div>
+        )}
+
         {screen === "playing" && (
           <div className="hint">
             {isPortrait
-              ? "Drag to move. Shooting is automatic."
-              : "Move with Up / Down, Left / Right, W S A D, or drag. Shooting is automatic. Space fires the ult."}
+              ? "Drag to move. Shooting is automatic. Tap ⏸ to pause."
+              : "Move with Up / Down, Left / Right, W S A D, or drag. Shooting is automatic. Space fires the ult. Esc pauses."}
           </div>
         )}
 

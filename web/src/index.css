@@ -185,6 +185,26 @@ body {
 
 /* ---------- Level-up modal (Phase 2) ---------- */
 .levelup .levelup-panel { text-align: center; width: 100%; max-width: 860px; }
+/* Phase 7.2: pause overlay (same look as the level-up modal). */
+.pause .pause-panel {
+  text-align: center;
+  width: 100%;
+  max-width: 420px;
+  padding: 28px 24px;
+  border-radius: 16px;
+  background: rgba(10, 16, 40, 0.92);
+  border: 1px solid rgba(69, 243, 255, 0.4);
+}
+.pause h2 {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 900;
+  font-style: italic;
+  color: #fff;
+  margin: 6px 0 8px;
+}
+.pause-score { color: #cfe3ff; font-weight: 700; margin: 0 0 20px; }
+.pause-actions { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.pause-note { color: #8b96b5; font-size: 13px; margin: 16px 0 0; }
 .levelup h2 {
   font-size: clamp(28px, 4vw, 42px);
   font-weight: 900;

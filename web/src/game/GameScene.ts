@@ -48,7 +48,7 @@ import {
   type UpgradeDef,
 } from "./upgrades";
 
-type RunState = "idle" | "playing" | "levelup" | "over";
+type RunState = "idle" | "playing" | "levelup" | "paused" | "over";
 
 interface MeteorData {
   id: number;
@@ -474,6 +474,11 @@ export class GameScene extends Phaser.Scene {
       // Phase 7 debug hook: resume the run after game over (same
       // code path as the paid Continue button, minus the tx).
       resume: () => this.resumeRun(),
+      // Phase 7.2 debug hooks (same code paths as Esc / the pause
+      // button / the pause overlay).
+      pause: () => this.pauseGame(),
+      unpause: () => this.resumeGame(),
+      abandon: () => this.abandonRun(),
       // Phase 3 debug hooks (same code paths as real play):
       fireUlt: () => this.fireUltimate(),
       setUltCharge: (n: number) => {
@@ -659,6 +664,68 @@ export class GameScene extends Phaser.Scene {
     this.state = "playing";
     this.pushHud();
     return true;
+  }
+
+  // ---------- Phase 7.2: pause / quit ----------
+  /**
+   * Pause the run. Only from "playing": the level-up modal is already
+   * a pause, and a dead run has nothing to freeze. Freezes the
+   * physics world, the clock and the tweens, so nothing moves, no
+   * timer fires and the score stops creeping while the overlay is up.
+   * The state flag alone is not enough: update() early-returns, but
+   * the physics world keeps stepping on its own, so a meteor could
+   * still hit the player behind the overlay.
+   */
+  pauseGame(): boolean {
+    if (this.state !== "playing") return false;
+    this.state = "paused";
+    this.physics.world.pause();
+    this.time.paused = true;
+    this.tweens.paused = true;
+    this.pushHud();
+    return true;
+  }
+
+  /** Resume a paused run. Only from "paused". */
+  resumeGame(): boolean {
+    if (this.state !== "paused") return false;
+    this.state = "playing";
+    this.physics.world.resume();
+    this.time.paused = false;
+    this.tweens.paused = false;
+    this.pushHud();
+    return true;
+  }
+
+  /**
+   * Quit the run from the pause overlay. The score is lost on
+   * purpose: this deliberately skips die(), so no game-over event
+   * fires, nothing is written to the local board or the best score,
+   * and nothing is offered to the chain. Safe from "paused" (the
+   * normal path) and from "playing" (defense in depth).
+   */
+  abandonRun(): void {
+    if (this.state !== "paused" && this.state !== "playing") return;
+    this.physics.world.resume();
+    this.time.paused = false;
+    this.tweens.paused = false;
+    this.bullets.clear(true, true);
+    this.meteors.clear(true, true);
+    this.powerups.clear(true, true);
+    this.enemyBullets.clear(true, true);
+    if (this.boss) {
+      this.boss.destroy();
+      this.boss = null;
+    }
+    this.levelUpQueue = 0;
+    this.currentOptions = [];
+    emitLevelUp(null);
+    this.player.setVisible(false);
+    this.engineGlow.setVisible(false);
+    this.shieldRing.setVisible(false);
+    this.aegisRing.setVisible(false);
+    this.state = "idle";
+    this.pushHud();
   }
 
   // ---------- textures (procedural) ----------
