@@ -27,7 +27,6 @@ import {
   POWERUP_DROP,
   POWERUPS,
   RAPID_DURATION_MS,
-  SCORE,
   SPAWN,
   WEAPONS,
   XP,
@@ -1020,7 +1019,6 @@ export class GameScene extends Phaser.Scene {
 
     this.elapsed += dt;
     this.timeSec = this.elapsed;
-    this.score += SCORE.survivalPerSecond * dt;
 
     this.updatePlayer(dt);
     this.updateWeapon(dt);

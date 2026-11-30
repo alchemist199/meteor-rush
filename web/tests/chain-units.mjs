@@ -28,18 +28,18 @@ const gno = await import("/tmp/mr5-gno.mjs");
 
 // ---- plausibility cap (game math: 10/s + max 150/kill + 2000/boss) ----
 check("cap: 0s 0 kills is just the 100 slack", board.maxPlausibleScore(0, 0) === 100, `got ${board.maxPlausibleScore(0, 0)}`);
-check("cap: 30s 10 kills = 300 + 1500 + 0 + 100", board.maxPlausibleScore(30, 10) === 1900, `got ${board.maxPlausibleScore(30, 10)}`);
-check("cap: 60s 0 kills allows one boss (600 + 1850 + 100)", board.maxPlausibleScore(60, 0) === 2550, `got ${board.maxPlausibleScore(60, 0)}`);
-check("cap: 60s 100 kills = 600 + 15000 + 1850 + 100", board.maxPlausibleScore(60, 100) === 17550, `got ${board.maxPlausibleScore(60, 100)}`);
-check("cap: 135s allows two boss kills", board.maxPlausibleScore(135, 0) === 1350 + 3700 + 100, `got ${board.maxPlausibleScore(135, 0)}`);
-check("cap: 59s allows no boss kill", board.maxPlausibleScore(59, 0) === 590 + 100, `got ${board.maxPlausibleScore(59, 0)}`);
+check("cap: 30s 10 kills = 1500 + 100", board.maxPlausibleScore(30, 10) === 1600, `got ${board.maxPlausibleScore(30, 10)}`);
+check("cap: 60s 0 kills allows one boss (1850 + 100)", board.maxPlausibleScore(60, 0) === 1950, `got ${board.maxPlausibleScore(60, 0)}`);
+check("cap: 60s 100 kills = 15000 + 1850 + 100", board.maxPlausibleScore(60, 100) === 16950, `got ${board.maxPlausibleScore(60, 100)}`);
+check("cap: 135s allows two boss kills", board.maxPlausibleScore(135, 0) === 3700 + 100, `got ${board.maxPlausibleScore(135, 0)}`);
+check("cap: 59s allows no boss kill", board.maxPlausibleScore(59, 0) === 100, `got ${board.maxPlausibleScore(59, 0)}`);
 
 const mk = (score, timeSec, destroyed, level = 2) =>
   ({ name: "YOU", character: "astra", score, level, destroyed, timeSec, dayId: null, date: new Date().toISOString() });
 check("plausible: real run 500 pts in 45s, 10 kills", board.isPlausibleEntry(mk(500, 45, 10)) === true);
-check("plausible: one boss kill 2500 pts in 60s, 1 destroyed", board.isPlausibleEntry(mk(2500, 60, 1)) === true);
+check("plausible: one boss kill 2000 pts in 60s, 1 destroyed", board.isPlausibleEntry(mk(2000, 60, 1)) === true);
 check("plausible: tampered 999999 in 45s, 10 kills is out", board.isPlausibleEntry(mk(999999, 45, 10)) === false);
-check("plausible: 2800 pts in 60s with 1 kill is out (cap 2700)", board.isPlausibleEntry(mk(2800, 60, 1)) === false);
+check("plausible: 2800 pts in 60s with 1 kill is out (cap 2100)", board.isPlausibleEntry(mk(2800, 60, 1)) === false);
 check("plausible: score 0 is out", board.isPlausibleEntry(mk(0, 45, 10)) === false);
 check("plausible: non-integer score is out", board.isPlausibleEntry(mk(100.5, 45, 10)) === false);
 check("plausible: negative time is out", board.isPlausibleEntry(mk(100, -5, 10)) === false);

@@ -38,10 +38,8 @@ export const MAX_BOARD = 10;
 
 // ---------- Anti-cheat: plausibility cap ----------
 //
-// A run's score can only come from three sources (see GameScene +
+// A run's score can only come from two sources (see GameScene +
 // config.ts, the numbers below are the real game math, not guesses):
-//   survival:  10 points per second, only while state is "playing"
-//              (level-up pauses stop the clock, dt is clamped to 0.05s)
 //   meteor:    50 (small) / 150 (heavy) / 100 (energy) per kill
 //   boss:      2000 per Big Rock kill; first boss at 60s, next one
 //              75s after the previous one dies, so at most
@@ -62,7 +60,7 @@ export function maxPlausibleScore(timeSec: number, destroyed: number): number {
   const t = Math.max(0, Math.floor(timeSec));
   const d = Math.max(0, Math.floor(destroyed));
   const bossKills = t >= 60 ? 1 + Math.floor((t - 60) / 75) : 0;
-  return 10 * t + 150 * d + 1850 * bossKills + 100;
+  return 150 * d + 1850 * bossKills + 100;
 }
 
 /** True when an entry could have come from a real run. */

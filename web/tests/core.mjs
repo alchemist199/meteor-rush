@@ -72,7 +72,7 @@ await sleep(3000);
 s = await state(page);
 check("shooting: bullets exist without input", (s?.bullets ?? 0) > 0, `bullets=${s?.bullets}`);
 check("spawning: meteors arrive from the right", (s?.meteors ?? 0) > 0, `meteors=${s?.meteors}`);
-check("score: survival score increases", (s?.score ?? 0) > 0, `score=${s?.score}`);
+check("score: no points before the first kill", (s?.destroyed ?? 0) > 0 || (s?.score ?? 0) === 0, `score=${s?.score} destroyed=${s?.destroyed}`);
 
 // Movement: up then down.
 const y0 = (await state(page)).playerY;

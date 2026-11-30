@@ -120,10 +120,6 @@ export function spawnIntervalForLevel(level: number): number {
   return Math.max(SPAWN.floorMs, Math.round(SPAWN.startIntervalMs * Math.pow(SPAWN.perLevelFactor, l - 1)));
 }
 
-export const SCORE = {
-  survivalPerSecond: 10,
-} as const;
-
 // ---------- XP / levels ----------
 
 // XP granted per meteor destroyed (energy meteors pay more, per spec).
