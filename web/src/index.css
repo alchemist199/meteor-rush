@@ -347,6 +347,18 @@ body {
   border: 1px solid rgba(69, 243, 255, 0.4);
 }
 .char-card.locked { opacity: 0.55; border-color: rgba(140, 160, 200, 0.25); }
+/* Phase 7.2: the character art shows on each roster card (the cards
+   were text-only, the art only appeared in the showcase above them).
+   Cover + top keeps the head visible, the art is a tall portrait. */
+.char-art {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
 .char-name { font-size: 19px; font-weight: 900; letter-spacing: 0.06em; }
 .char-role { font-size: 11px; letter-spacing: 0.2em; color: #45f3ff; font-weight: 800; margin: 2px 0 8px; }
 .char-desc { font-size: 12.5px; color: #aebadb; line-height: 1.45; min-height: 36px; }
@@ -456,6 +468,7 @@ body {
   .menu-showcase { gap: 14px; }
   .astra-img { height: 30vh; }
   .roster { flex-direction: column; gap: 8px; margin-top: 14px; }
+  .char-art { height: 120px; }
   .char-desc { min-height: 0; }
   .hud-score { font-size: 22px; }
   .hud-stat b { font-size: 14px; }

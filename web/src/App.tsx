@@ -924,6 +924,7 @@ export default function App() {
                         onClick={() => selectChar(id)}
                         aria-pressed={isPicked}
                       >
+                        <img src={c.img} alt="" className="char-art" />
                         <div className="char-name">{c.name.toUpperCase()}</div>
                         <div className="char-role">{c.role}</div>
                         <div className="char-desc">{c.desc}</div>
