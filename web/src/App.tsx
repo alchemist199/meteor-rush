@@ -387,7 +387,21 @@ export default function App() {
       }
       setScreen("over");
     });
-    const offLevelUp = onLevelUp(setLevelUp);
+    const offLevelUp = onLevelUp((opts) => {
+      setLevelUp(opts);
+      // Phase 7.2: a fresh level-up modal is a fresh chance to save.
+      // Before this the mid-run save state stuck at "done" after the
+      // first save in a run, so the button never came back at later
+      // levels and a low early score could not be replaced by the
+      // higher one. The realm keeps only each player's best score,
+      // so re-saving is safe: a higher score replaces the old entry,
+      // a lower one never does.
+      if (opts) {
+        setMidSaveState("idle");
+        setMidSaveHash("");
+        setMidSaveError("");
+      }
+    });
     return () => {
       offHud();
       offOver();
